@@ -59,6 +59,19 @@ Les fournisseurs SMS et e-mail ne sont pas encore intégrés. En local, `AUTH_EX
 
 Les routes `/api/v1/auth/*` sont limitées à 20 requêtes par adresse IP sur 15 minutes, en plus de la limite générale de l’API.
 
+## Catalogue public
+
+Le catalogue est accessible sans compte :
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/catalog/categories?language=fr&type=product` | Liste les catégories actives, avec traduction française ou anglaise. Le filtre `type` accepte `product` ou `service`. |
+| `GET` | `/api/v1/catalog/listings` | Liste les annonces publiées par des vendeurs actifs et vérifiés, avec filtres et pagination. |
+
+Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `currency` (`CDF` ou `USD`), `minPrice`, `maxPrice`, `sort` (`recent`, `price_asc`, `price_desc`), `page`, `limit` (1 à 48) et `language` (`fr` ou `en`). Les bornes de prix exigent une devise et les montants sont retournés sous forme de chaînes décimales exactes.
+
+Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un vendeur non vérifié ne sont pas visibles dans ce parcours public.
+
 ## Structure
 
 - `src/config` : validation des variables d’environnement.

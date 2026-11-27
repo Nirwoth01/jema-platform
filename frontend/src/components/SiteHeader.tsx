@@ -22,9 +22,10 @@ export function SiteHeader() {
           <Icon name={menuOpen ? 'close' : 'menu'} />
         </button>
         <nav className={`main-nav${menuOpen ? ' main-nav-open' : ''}`} aria-label="Navigation principale">
-          <a href="#univers" onClick={() => setMenuOpen(false)}>Les univers</a>
-          <a href="#comment-ca-marche" onClick={() => setMenuOpen(false)}>Comment ça marche</a>
-          <a href="#echanges" onClick={() => setMenuOpen(false)}>Les échanges</a>
+          <Link href="/catalogue" onClick={() => setMenuOpen(false)}>Catalogue</Link>
+          <Link href="/#univers" onClick={() => setMenuOpen(false)}>Les univers</Link>
+          <Link href="/#comment-ca-marche" onClick={() => setMenuOpen(false)}>Comment ça marche</Link>
+          <Link href="/#echanges" onClick={() => setMenuOpen(false)}>Les échanges</Link>
           <div className="mobile-nav-actions">
             <Link className="button button-quiet" href="/connexion">Se connecter</Link>
             <Link className="button button-primary" href="/inscription">Rejoindre Jema <Icon name="arrow-up-right" /></Link>

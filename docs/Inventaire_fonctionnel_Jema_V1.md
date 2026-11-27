@@ -7,6 +7,7 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 ## État d’implémentation
 
 - **Comptes et accès :** première version de l’API en place — inscription, vérification, connexion, sessions, déconnexion, récupération du mot de passe et profil courant.
+- **Catalogue public :** consultation des catégories et annonces publiées avec recherche textuelle, filtres, tri et pagination. La création et la gestion des annonces restent à implémenter.
 - **Livraison SMS/e-mail :** pas encore connectée. Les codes sont retournés uniquement en développement local; un adaptateur fournisseur est requis avant la mise en production.
 - **Autres modules métier :** décrits et prévus, pas encore implémentés.
 
@@ -14,8 +15,8 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 
 1. **Comptes et accès** — inscription, connexion, récupération du mot de passe, vérification du téléphone ou de l’adresse e-mail, sessions, rôles et permissions.
 2. **Profils vendeurs** — boutique, coordonnées, zone d’activité, statut de vérification et destinations Mobile Money vérifiées.
-3. **Catalogue et annonces** — catégories, produits, services, variantes, photos, descriptions FR/EN, disponibilité, prix, devise et état de publication.
-4. **Recherche** — recherche textuelle, filtres par catégorie, type, zone, vendeur, prix et disponibilité, tri et pagination.
+3. **Catalogue et annonces** — catégories et consultation des annonces publiées en place; création, variantes, photos, disponibilité et gestion des états de publication à construire.
+4. **Recherche** — recherche textuelle, filtres par catégorie, type, zone, devise et prix, tri et pagination en place. Les filtres par vendeur et disponibilité restent à ajouter.
 5. **Stock** — quantités disponibles, mouvements traçables, réservations temporaires au checkout, annulation ou expiration des réservations.
 6. **Modèles de vente** — annonce libre par un vendeur, vente confiée à Jema, produit appartenant à Jema, recherche de produits pour un client.
 7. **Mandats de vente confiée** — vendeur mandant, produits confiés, quantités, prix plancher, conditions et commissions convenues.

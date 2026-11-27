@@ -1,0 +1,161 @@
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { DatabaseService } from '../database/database.service.js';
+import type { CatalogCategoriesQueryDto, CatalogListingsQueryDto } from './catalog.dto.js';
+
+type CatalogCategoryRow = {
+  id: string;
+  slug: string;
+  name: string;
+  kind: 'product' | 'service' | 'both';
+};
+
+type CatalogListingRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  categorySlug: string;
+  categoryName: string;
+  type: 'product' | 'service';
+  price: string;
+  currency: 'CDF' | 'USD';
+  negotiable: boolean;
+  locationName: string | null;
+  sellerName: string;
+  publishedAt: Date | null;
+};
+
+const sortOrders = {
+  recent: 'l.published_at DESC NULLS LAST, l.id DESC',
+  price_asc: 'l.base_price ASC, l.currency_code ASC, l.published_at DESC NULLS LAST, l.id DESC',
+  price_desc: 'l.base_price DESC, l.currency_code ASC, l.published_at DESC NULLS LAST, l.id DESC',
+} as const;
+
+@Injectable()
+export class CatalogService {
+  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+
+  async categories(query: CatalogCategoriesQueryDto): Promise<CatalogCategoryRow[]> {
+    const values: unknown[] = [query.language ?? 'fr'];
+    let typeFilter = '';
+
+    if (query.type) {
+      values.push(query.type);
+      typeFilter = "AND c.category_kind IN ($" + values.length + ", 'both')";
+    }
+
+    const result = await this.database.query<CatalogCategoryRow>(
+      [
+        'SELECT c.id, c.slug, COALESCE(translation.name, c.slug) AS name, c.category_kind AS kind',
+        'FROM categories c',
+        'LEFT JOIN LATERAL (',
+        '  SELECT name',
+        '  FROM category_translations',
+        '  WHERE category_id = c.id',
+        "  ORDER BY CASE language_code WHEN $1 THEN 0 WHEN 'fr' THEN 1 WHEN 'en' THEN 2 ELSE 3 END",
+        '  LIMIT 1',
+        ') translation ON true',
+        'WHERE c.is_active ' + typeFilter,
+        'ORDER BY c.display_order, name, c.slug',
+      ].join('\n'),
+      values,
+    );
+
+    return result.rows;
+  }
+
+  async listings(query: CatalogListingsQueryDto) {
+    if ((query.minPrice !== undefined || query.maxPrice !== undefined) && !query.currency) {
+      throw new BadRequestException('Choisissez une devise pour filtrer les prix.');
+    }
+
+    const language = query.language ?? 'fr';
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 12;
+    const values: unknown[] = [language];
+    const where = [
+      "l.status = 'published'",
+      'c.is_active = true',
+      "s.profile_status = 'active'",
+      "s.verification_status = 'verified'",
+    ];
+    const addFilter = (expression: (placeholder: string) => string, value: unknown) => {
+      values.push(value);
+      where.push(expression('$' + values.length));
+    };
+
+    if (query.q) {
+      addFilter(
+        (placeholder) => "listing_translation.search_vector @@ plainto_tsquery('simple', " + placeholder + ')',
+        query.q,
+      );
+    }
+    if (query.category) addFilter((placeholder) => 'c.slug = ' + placeholder, query.category);
+    if (query.type) addFilter((placeholder) => 'l.listing_type = ' + placeholder, query.type);
+    if (query.location) addFilter((placeholder) => 'location.slug = ' + placeholder, query.location);
+    if (query.currency) addFilter((placeholder) => 'l.currency_code = ' + placeholder, query.currency);
+    if (query.minPrice) addFilter((placeholder) => 'l.base_price >= ' + placeholder + '::numeric', query.minPrice);
+    if (query.maxPrice) addFilter((placeholder) => 'l.base_price <= ' + placeholder + '::numeric', query.maxPrice);
+
+    const fromClause = [
+      'FROM listings l',
+      'JOIN seller_profiles s ON s.id = l.seller_profile_id',
+      'JOIN categories c ON c.id = l.category_id',
+      'LEFT JOIN locations location ON location.id = l.location_id',
+      'LEFT JOIN LATERAL (',
+      '  SELECT title, description, search_vector',
+      '  FROM listing_translations',
+      '  WHERE listing_id = l.id',
+      "  ORDER BY CASE language_code WHEN $1 THEN 0 WHEN 'fr' THEN 1 WHEN 'en' THEN 2 ELSE 3 END",
+      '  LIMIT 1',
+      ') listing_translation ON true',
+      'LEFT JOIN LATERAL (',
+      '  SELECT name',
+      '  FROM category_translations',
+      '  WHERE category_id = c.id',
+      "  ORDER BY CASE language_code WHEN $1 THEN 0 WHEN 'fr' THEN 1 WHEN 'en' THEN 2 ELSE 3 END",
+      '  LIMIT 1',
+      ') category_translation ON true',
+      'WHERE ' + where.join(' AND '),
+    ].join('\n');
+
+    const countResult = await this.database.query<{ total: string }>(
+      'SELECT count(*)::text AS total\n' + fromClause,
+      values,
+    );
+    const totalItems = Number.parseInt(countResult.rows[0]?.total ?? '0', 10);
+    const listValues = [...values, limit, (page - 1) * limit];
+    const listingsResult = await this.database.query<CatalogListingRow>(
+      [
+        'SELECT',
+        '  l.id,',
+        '  l.slug,',
+        '  COALESCE(listing_translation.title, l.slug) AS title,',
+        '  listing_translation.description AS description,',
+        '  c.slug AS "categorySlug",',
+        '  COALESCE(category_translation.name, c.slug) AS "categoryName",',
+        '  l.listing_type AS type,',
+        '  l.base_price::text AS price,',
+        '  l.currency_code AS currency,',
+        '  l.price_negotiable AS negotiable,',
+        '  location.name AS "locationName",',
+        '  s.display_name AS "sellerName",',
+        '  l.published_at AS "publishedAt"',
+        fromClause,
+        'ORDER BY ' + sortOrders[query.sort ?? 'recent'],
+        'LIMIT $' + (listValues.length - 1) + ' OFFSET $' + listValues.length,
+      ].join('\n'),
+      listValues,
+    );
+
+    return {
+      items: listingsResult.rows,
+      pagination: {
+        page,
+        limit,
+        totalItems,
+        totalPages: Math.ceil(totalItems / limit),
+      },
+    };
+  }
+}

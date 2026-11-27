@@ -53,7 +53,7 @@ export default function HomePage() {
               <h1>Les bonnes choses<br /><em>se trouvent</em> <span>ensemble.</span></h1>
               <p className="hero-lede">Jema rapproche les personnes autour des biens, des services et des idées. Une place ouverte pour découvrir, discuter et trouver un accord.</p>
               <div className="hero-actions">
-                <Link className="button button-primary button-large" href="/inscription">Entrer dans Jema <Icon name="arrow-up-right" /></Link>
+                <Link className="button button-primary button-large" href="/catalogue">Parcourir le catalogue <Icon name="arrow-up-right" /></Link>
                 <a className="text-link" href="#comment-ca-marche">Découvrir comment ça marche <Icon name="arrow" /></a>
               </div>
               <div className="hero-footnote">
@@ -78,7 +78,7 @@ export default function HomePage() {
             </div>
             <div className="universe-grid">
               {universes.map((item) => (
-                <Link className={`universe-card ${item.tint}`} href="/inscription" key={item.number}>
+                <Link className={`universe-card ${item.tint}`} href="/catalogue" key={item.number}>
                   <div className="universe-card-top"><span className="card-number">{item.number} <span>/ 04</span></span><span className="universe-icon"><Icon name={item.icon} /></span></div>
                   <div><h3>{item.title}</h3><p>{item.text}</p></div>
                   <span className="card-arrow"><Icon name="arrow-up-right" /></span>

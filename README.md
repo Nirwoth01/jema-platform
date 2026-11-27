@@ -2,7 +2,7 @@
 
 **Marketplace et plateforme e-commerce conçues pour la République démocratique du Congo.** Jema réunit vendeurs, clients et équipe Jema dans un même espace pour publier, rechercher, négocier, acheter et vendre des biens et des services.
 
-> **État du projet :** fondations et premier module métier en cours. Le schéma PostgreSQL V1, le socle de l’API et l’authentification des comptes sont en place. Les fournisseurs de vérification SMS/e-mail, le catalogue, les commandes et les intégrations de paiement restent à construire.
+> **État du projet :** les fondations, l’authentification des comptes et la consultation publique du catalogue sont en place. La publication et la gestion des annonces, l’envoi des codes SMS/e-mail, les commandes et les intégrations de paiement restent à construire.
 
 ## Vision produit
 
@@ -28,7 +28,7 @@ La plateforme prend également en charge les biens, les services, les paniers et
 
 - **Application web :** Next.js et TypeScript, avec une interface responsive.
 - **API :** NestJS et TypeScript sur Node.js, en monolithe modulaire.
-- **Interface V1 :** accueil, inscription, vérification, connexion et espace de compte reliés à l’API.
+- **Interface V1 :** accueil, inscription, vérification, connexion, espace de compte et consultation du catalogue reliés à l’API.
 - **Données :** PostgreSQL 18 avec SQL versionné et requêtes paramétrées via le pilote `pg`.
 - **Opérations sensibles :** transactions PostgreSQL pour les changements financiers et de stock.
 - **Stockage de secrets :** variables locales dans `backend/.env`; ne jamais publier ce fichier ni des données de paiement.
@@ -39,8 +39,8 @@ Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décis
 ## Structure du dépôt
 
 ```text
-backend/        API NestJS (configuration, PostgreSQL, disponibilité, comptes)
-frontend/       interface Next.js (accueil et parcours d’authentification)
+backend/        API NestJS (configuration, PostgreSQL, disponibilité, comptes, catalogue public)
+frontend/       interface Next.js (accueil, authentification et catalogue)
 database/       schéma initial et documentation de base
 docs/           architecture, décisions et exigences produit
 ```
