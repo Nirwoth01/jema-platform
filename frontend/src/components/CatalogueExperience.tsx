@@ -222,7 +222,7 @@ export function CatalogueExperience() {
         <>
           <div className="catalog-grid">
             {items.map((item, index) => (
-              <article className="catalog-card" key={item.id}>
+              <Link className="catalog-card" href={`/annonce/${item.slug}`} key={item.id}>
                 <div className={`catalog-card-art catalog-art-${index % 4}`}>
                   <span className="catalog-card-kind">{item.type === 'service' ? 'SERVICE' : 'BIEN'}</span>
                   <span className="catalog-card-icon"><Icon name={item.type === 'service' ? 'spark' : 'bag'} /></span>
@@ -235,7 +235,7 @@ export function CatalogueExperience() {
                   <div className="catalog-card-price">{formatPrice(item.price, item.currency)}{item.negotiable && <span>Négociable</span>}</div>
                   <div className="catalog-card-seller"><span>{item.sellerName}</span><span>Publié sur Jema</span></div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
           {pagination && pagination.totalPages > 1 && (

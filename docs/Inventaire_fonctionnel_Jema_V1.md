@@ -7,15 +7,15 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 ## État d’implémentation
 
 - **Comptes et accès :** première version de l’API en place — inscription, vérification, connexion, sessions, déconnexion, récupération du mot de passe et profil courant.
-- **Catalogue public :** consultation des catégories et annonces publiées avec recherche textuelle, filtres, tri et pagination. La création et la gestion des annonces restent à implémenter.
+- **Catalogue et espace vendeur :** consultation publique avec pages de détail, catégories initiales, création/correction d’espace vendeur, annonces, transitions principales et file de révision réservée aux modérateurs/administrateurs. Le dépôt de justificatifs et les médias d’annonces restent à implémenter.
 - **Livraison SMS/e-mail :** pas encore connectée. Les codes sont retournés uniquement en développement local; un adaptateur fournisseur est requis avant la mise en production.
 - **Autres modules métier :** décrits et prévus, pas encore implémentés.
 
 ## Modules fonctionnels
 
 1. **Comptes et accès** — inscription, connexion, récupération du mot de passe, vérification du téléphone ou de l’adresse e-mail, sessions, rôles et permissions.
-2. **Profils vendeurs** — boutique, coordonnées, zone d’activité, statut de vérification et destinations Mobile Money vérifiées.
-3. **Catalogue et annonces** — catégories et consultation des annonces publiées en place; création, variantes, photos, disponibilité et gestion des états de publication à construire.
+2. **Profils vendeurs** — création de la boutique, demande de vérification et examen manuel par l’équipe en place; coordonnées détaillées, justificatifs et destinations Mobile Money vérifiées à construire.
+3. **Catalogue et annonces** — catégories initiales, consultation publique et détail, création/édition et révision avec publication contrôlée en place; variantes, photos et disponibilité à construire.
 4. **Recherche** — recherche textuelle, filtres par catégorie, type, zone, devise et prix, tri et pagination en place. Les filtres par vendeur et disponibilité restent à ajouter.
 5. **Stock** — quantités disponibles, mouvements traçables, réservations temporaires au checkout, annulation ou expiration des réservations.
 6. **Modèles de vente** — annonce libre par un vendeur, vente confiée à Jema, produit appartenant à Jema, recherche de produits pour un client.

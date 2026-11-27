@@ -67,10 +67,52 @@ Le catalogue est accessible sans compte :
 | --- | --- | --- |
 | `GET` | `/api/v1/catalog/categories?language=fr&type=product` | Liste les catégories actives, avec traduction française ou anglaise. Le filtre `type` accepte `product` ou `service`. |
 | `GET` | `/api/v1/catalog/listings` | Liste les annonces publiées par des vendeurs actifs et vérifiés, avec filtres et pagination. |
+| `GET` | `/api/v1/catalog/listings/:slug` | Retourne le détail d’une annonce publiée par un vendeur actif et vérifié. |
 
 Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `currency` (`CDF` ou `USD`), `minPrice`, `maxPrice`, `sort` (`recent`, `price_asc`, `price_desc`), `page`, `limit` (1 à 48) et `language` (`fr` ou `en`). Les bornes de prix exigent une devise et les montants sont retournés sous forme de chaînes décimales exactes.
 
 Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un vendeur non vérifié ne sont pas visibles dans ce parcours public.
+
+## Espace vendeur
+
+Les routes vendeur exigent une session active et la protection CSRF. Chaque opération vérifie que l’espace vendeur ou l’annonce appartient à l’utilisateur courant.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/seller/me` | Retourne l’espace vendeur, ses annonces récentes et les compteurs d’état. |
+| `POST` | `/api/v1/seller/me` | Crée un espace vendeur et soumet sa vérification à Jema. |
+| `PATCH` | `/api/v1/seller/me` | Corrige un espace vendeur refusé ou expiré. |
+| `POST` | `/api/v1/seller/listings` | Crée un brouillon ou soumet une annonce (`submitForReview: true`). |
+| `PATCH` | `/api/v1/seller/listings/:id` | Modifie une annonce en brouillon, refusée ou en pause; l’édition la remet en brouillon. |
+| `POST` | `/api/v1/seller/listings/:id/submit` | Envoie un brouillon ou une annonce refusée en révision. |
+| `POST` | `/api/v1/seller/listings/:id/withdraw` | Retire une annonce de la file de révision. |
+| `POST` | `/api/v1/seller/listings/:id/pause` | Met en pause une annonce publiée. |
+| `POST` | `/api/v1/seller/listings/:id/resume` | Soumet une annonce en pause à une nouvelle révision. |
+| `POST` | `/api/v1/seller/listings/:id/archive` | Archive une annonce appartenant au vendeur. |
+| `POST` | `/api/v1/seller/me/verification` | Renvoie une demande vendeur refusée ou expirée en vérification. |
+
+Les montants restent des chaînes décimales exactes : CDF sans fraction, USD avec au plus deux décimales. Les annonces ne sont publiques qu’après validation de l’annonce et activation/vérification du vendeur par Jema.
+
+### Révision Jema
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/seller/review/queue` | Liste les espaces vendeurs et annonces à examiner. |
+| `POST` | `/api/v1/seller/review/sellers/:id/approve` | Active et vérifie l’espace vendeur; trace la décision. |
+| `POST` | `/api/v1/seller/review/sellers/:id/reject` | Refuse l’espace avec un motif; le vendeur peut représenter sa demande. |
+| `POST` | `/api/v1/seller/review/listings/:id/approve` | Publie l’annonce si son vendeur est vérifié et actif. |
+| `POST` | `/api/v1/seller/review/listings/:id/reject` | Refuse l’annonce avec un motif. |
+
+Ces routes sont réservées aux rôles `moderator` et `administrator`, en plus de l’authentification et de la protection CSRF. Pour un environnement local uniquement, après avoir créé et vérifié votre compte, remplacez `VOTRE_EMAIL` puis exécutez dans pgAdmin :
+
+```sql
+INSERT INTO user_roles (user_id, role_id)
+SELECT u.id, r.id FROM users u CROSS JOIN roles r
+WHERE lower(u.email) = lower('VOTRE_EMAIL') AND r.code = 'administrator'
+ON CONFLICT (user_id, role_id) DO NOTHING;
+```
+
+La vérification actuelle repose sur les coordonnées déjà vérifiées du compte et les informations de la boutique. Le dépôt de justificatifs et le processus de vérification documentaire restent à construire.
 
 ## Structure
 
@@ -78,7 +120,9 @@ Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un 
 - `src/database` : pool PostgreSQL, accès SQL paramétré et transactions.
 - `src/auth` : inscription, vérification, sessions, connexion et récupération.
 - `src/users` : lecture et modification du profil courant.
+- `src/catalog` : catégories et consultation publique des annonces.
+- `src/seller` : espace vendeur, gestion des annonces et file de révision protégée.
 - `src/common/security` : cookies, contrôle CSRF et garde de session.
 - `src/health` : disponibilité HTTP et base de données.
 
-Les intégrations SMS/e-mail sont requises avant l’ouverture des inscriptions en production. Les modules catalogue, commandes, commissions, échanges et paiements viendront ensuite.
+Les intégrations SMS/e-mail sont requises avant l’ouverture des inscriptions en production. Les commandes, commissions, échanges et paiements viendront dans les prochains modules.

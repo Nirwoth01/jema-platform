@@ -1,0 +1,99 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ApiError, apiRequest } from '@/lib/api';
+import { Brand } from './Brand';
+import { Icon } from './Icon';
+
+type ListingDetail = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  categorySlug: string;
+  categoryName: string;
+  type: 'product' | 'service';
+  price: string;
+  currency: 'CDF' | 'USD';
+  negotiable: boolean;
+  conditionCode: 'new' | 'used' | 'refurbished' | null;
+  serviceDurationMinutes: number | null;
+  locationName: string | null;
+  sellerName: string;
+  sellerDescription: string | null;
+  sellerSlug: string;
+  publishedAt: string | null;
+};
+
+type Props = { slug: string };
+
+function formatPrice(value: string, currency: string): string {
+  const [whole, fraction = ''] = value.split('.');
+  const grouped = new Intl.NumberFormat('fr-CD').format(BigInt(whole || '0'));
+  const decimals = fraction.replace(/0+$/, '');
+  return `${grouped}${decimals ? `,${decimals}` : ''} ${currency}`;
+}
+
+const conditionLabels: Record<NonNullable<ListingDetail['conditionCode']>, string> = {
+  new: 'Neuf', used: 'Usagé', refurbished: 'Reconditionné',
+};
+
+export function ListingDetailExperience({ slug }: Props) {
+  const [listing, setListing] = useState<ListingDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest<ListingDetail>(`/catalog/listings/${encodeURIComponent(slug)}?language=fr`, { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setListing(result); })
+      .catch((requestError: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(requestError instanceof Error ? requestError.message : 'Cette annonce est indisponible.');
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [slug]);
+
+  return (
+    <main className="listing-detail-page">
+      <header className="account-header"><div className="container account-header-inner"><Brand /><Link className="account-back" href="/catalogue"><Icon name="arrow" /> Catalogue</Link></div></header>
+      <section className="listing-detail-shell container">
+        <Link className="listing-detail-breadcrumb" href="/catalogue"><Icon name="arrow" /> Toutes les annonces</Link>
+        {loading ? <div className="catalog-loading"><span className="spinner" /> Chargement de l’annonce…</div> : error || !listing ? (
+          <section className="listing-detail-error"><span><Icon name="bag" /></span><h1>Annonce indisponible.</h1><p>{error || 'Cette annonce n’existe pas ou n’est plus publiée.'}</p><Link className="button button-primary" href="/catalogue">Retour au catalogue <Icon name="arrow-up-right" /></Link></section>
+        ) : (
+          <div className="listing-detail-grid">
+            <section className={`listing-detail-art catalog-art-${listing.type === 'service' ? '2' : '0'}`}>
+              <span className="catalog-card-kind">{listing.type === 'service' ? 'SERVICE' : 'BIEN'}</span>
+              <span className="listing-detail-art-icon"><Icon name={listing.type === 'service' ? 'spark' : 'bag'} /></span>
+              <span className="catalog-card-place"><Icon name="globe" /> {listing.locationName || 'RDC'}</span>
+              <span className="listing-detail-art-caption">JEMA · {listing.categoryName}</span>
+            </section>
+            <section className="listing-detail-copy">
+              <div className="catalog-card-category">{listing.categoryName}</div>
+              <h1>{listing.title}</h1>
+              <div className="listing-detail-price">{formatPrice(listing.price, listing.currency)}{listing.negotiable && <span>Négociable</span>}</div>
+              <div className="listing-detail-divider" />
+              <h2>Description</h2>
+              <p className="listing-detail-description">{listing.description || 'Le vendeur n’a pas ajouté de description.'}</p>
+              <div className="listing-detail-facts">
+                <div><span>Type</span><strong>{listing.type === 'service' ? 'Service' : 'Bien'}</strong></div>
+                {listing.conditionCode && <div><span>État</span><strong>{conditionLabels[listing.conditionCode]}</strong></div>}
+                {listing.serviceDurationMinutes && <div><span>Durée indicative</span><strong>{listing.serviceDurationMinutes} minutes</strong></div>}
+                <div><span>Zone</span><strong>{listing.locationName || 'RDC'}</strong></div>
+              </div>
+              <section className="listing-detail-seller">
+                <div className="listing-seller-avatar">{listing.sellerName.slice(0, 1).toUpperCase()}</div>
+                <div><span>PROPOSÉ PAR</span><strong>{listing.sellerName}</strong>{listing.sellerDescription && <p>{listing.sellerDescription}</p>}</div>
+                <span className="listing-seller-verified"><Icon name="check" /> Vérifié</span>
+              </section>
+              {listing.publishedAt && <small className="listing-detail-date">Publié le {new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(listing.publishedAt))}</small>}
+            </section>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

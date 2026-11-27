@@ -1,6 +1,6 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
-import type { CatalogCategoriesQueryDto, CatalogListingsQueryDto } from './catalog.dto.js';
+import type { CatalogCategoriesQueryDto, CatalogListingDetailQueryDto, CatalogListingsQueryDto } from './catalog.dto.js';
 
 type CatalogCategoryRow = {
   id: string;
@@ -62,6 +62,64 @@ export class CatalogService {
     );
 
     return result.rows;
+  }
+
+  async listingDetails(slug: string, query: CatalogListingDetailQueryDto) {
+    if (slug.length < 3 || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new NotFoundException('Annonce introuvable.');
+    }
+    const result = await this.database.query<{
+      id: string;
+      slug: string;
+      title: string;
+      description: string | null;
+      categorySlug: string;
+      categoryName: string;
+      type: 'product' | 'service';
+      price: string;
+      currency: 'CDF' | 'USD';
+      negotiable: boolean;
+      conditionCode: 'new' | 'used' | 'refurbished' | null;
+      serviceDurationMinutes: number | null;
+      locationName: string | null;
+      sellerName: string;
+      sellerDescription: string | null;
+      sellerSlug: string;
+      publishedAt: Date | null;
+    }>(
+      [
+        'SELECT l.id, l.slug, COALESCE(listing_translation.title, l.slug) AS title, listing_translation.description,',
+        '       c.slug AS "categorySlug", COALESCE(category_translation.name, c.slug) AS "categoryName",',
+        '       l.listing_type AS type, l.base_price::text AS price, l.currency_code AS currency,',
+        '       l.price_negotiable AS negotiable, l.condition_code AS "conditionCode",',
+        '       l.service_duration_minutes AS "serviceDurationMinutes", location.name AS "locationName",',
+        '       s.display_name AS "sellerName", s.description AS "sellerDescription", s.slug AS "sellerSlug",',
+        '       l.published_at AS "publishedAt"',
+        'FROM listings l',
+        'JOIN seller_profiles s ON s.id = l.seller_profile_id',
+        'JOIN categories c ON c.id = l.category_id',
+        'LEFT JOIN locations location ON location.id = l.location_id',
+        'LEFT JOIN LATERAL (',
+        '  SELECT title, description FROM listing_translations',
+        '  WHERE listing_id = l.id',
+        "  ORDER BY CASE language_code WHEN $1 THEN 0 WHEN 'fr' THEN 1 WHEN 'en' THEN 2 ELSE 3 END",
+        '  LIMIT 1',
+        ') listing_translation ON true',
+        'LEFT JOIN LATERAL (',
+        '  SELECT name FROM category_translations',
+        '  WHERE category_id = c.id',
+        "  ORDER BY CASE language_code WHEN $1 THEN 0 WHEN 'fr' THEN 1 WHEN 'en' THEN 2 ELSE 3 END",
+        '  LIMIT 1',
+        ') category_translation ON true',
+        "WHERE l.slug = $2 AND l.status = 'published' AND c.is_active",
+        "  AND s.profile_status = 'active' AND s.verification_status = 'verified'",
+        'LIMIT 1',
+      ].join('\n'),
+      [query.language ?? 'fr', slug],
+    );
+    const listing = result.rows[0];
+    if (!listing) throw new NotFoundException('Annonce introuvable.');
+    return { ...listing, publishedAt: listing.publishedAt?.toISOString() ?? null };
   }
 
   async listings(query: CatalogListingsQueryDto) {

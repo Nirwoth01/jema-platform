@@ -85,3 +85,9 @@ export class CatalogListingsQueryDto {
   @IsIn(['fr', 'en'])
   language?: 'fr' | 'en';
 }
+
+export class CatalogListingDetailQueryDto {
+  @IsOptional()
+  @IsIn(['fr', 'en'])
+  language?: 'fr' | 'en';
+}

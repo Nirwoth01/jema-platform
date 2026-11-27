@@ -2,7 +2,7 @@
 
 **Marketplace et plateforme e-commerce conçues pour la République démocratique du Congo.** Jema réunit vendeurs, clients et équipe Jema dans un même espace pour publier, rechercher, négocier, acheter et vendre des biens et des services.
 
-> **État du projet :** les fondations, l’authentification des comptes et la consultation publique du catalogue sont en place. La publication et la gestion des annonces, l’envoi des codes SMS/e-mail, les commandes et les intégrations de paiement restent à construire.
+> **État du projet :** les fondations, l’authentification, le catalogue public, l’espace vendeur et la file de révision protégée sont en place. Le dépôt de justificatifs, les médias d’annonces, l’envoi des codes SMS/e-mail, les commandes et les intégrations de paiement restent à construire.
 
 ## Vision produit
 
@@ -28,7 +28,7 @@ La plateforme prend également en charge les biens, les services, les paniers et
 
 - **Application web :** Next.js et TypeScript, avec une interface responsive.
 - **API :** NestJS et TypeScript sur Node.js, en monolithe modulaire.
-- **Interface V1 :** accueil, inscription, vérification, connexion, espace de compte et consultation du catalogue reliés à l’API.
+- **Interface V1 :** accueil, inscription, vérification, connexion, catalogue public, création d’espace vendeur et gestion des annonces reliés à l’API.
 - **Données :** PostgreSQL 18 avec SQL versionné et requêtes paramétrées via le pilote `pg`.
 - **Opérations sensibles :** transactions PostgreSQL pour les changements financiers et de stock.
 - **Stockage de secrets :** variables locales dans `backend/.env`; ne jamais publier ce fichier ni des données de paiement.
@@ -39,8 +39,8 @@ Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décis
 ## Structure du dépôt
 
 ```text
-backend/        API NestJS (configuration, PostgreSQL, disponibilité, comptes, catalogue public)
-frontend/       interface Next.js (accueil, authentification et catalogue)
+backend/        API NestJS (configuration, PostgreSQL, comptes, catalogue, vendeurs et révision)
+frontend/       interface Next.js (accueil, authentification, catalogue et espace vendeur)
 database/       schéma initial et documentation de base
 docs/           architecture, décisions et exigences produit
 ```
@@ -57,7 +57,7 @@ Prérequis : Node.js 26 (version indiquée par `.nvmrc`) et PostgreSQL 18. NestJ
    npm ci
    ```
 
-2. Dans pgAdmin, crée une base vide nommée `jema_dev`, puis exécute `database/001_initial_schema.sql` une seule fois dans cette base. Le fichier `database/README.md` explique aussi l’exécution avec `psql`.
+2. Dans pgAdmin, crée une base vide nommée `jema_dev`, puis exécute `database/001_initial_schema.sql` une seule fois. Exécute ensuite `database/002_catalog_categories.sql` pour charger les catégories de départ. Si `001` est déjà appliqué, exécute uniquement `002`. Le fichier `database/README.md` explique aussi l’exécution avec `psql`.
 3. Crée le fichier local de configuration et renseigne le mot de passe PostgreSQL :
 
    ```powershell

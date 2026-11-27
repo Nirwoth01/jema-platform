@@ -3,9 +3,10 @@ import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { SellerModule } from './seller/seller.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
-  imports: [DatabaseModule, HealthModule, AuthModule, UsersModule, CatalogModule],
+  imports: [DatabaseModule, HealthModule, AuthModule, UsersModule, CatalogModule, SellerModule],
 })
 export class AppModule {}
