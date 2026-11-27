@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ApiError, apiRequest } from '@/lib/api';
+import { ApiError, apiRequest, apiUrl } from '@/lib/api';
 import { Icon } from './Icon';
 
 type CatalogCategory = {
@@ -26,6 +26,7 @@ type CatalogListing = {
   locationName: string | null;
   sellerName: string;
   publishedAt: string | null;
+  media: { id: string; altText: string | null; sortOrder: number }[];
 };
 
 type CatalogResponse = {
@@ -223,9 +224,11 @@ export function CatalogueExperience() {
           <div className="catalog-grid">
             {items.map((item, index) => (
               <Link className="catalog-card" href={`/annonce/${item.slug}`} key={item.id}>
-                <div className={`catalog-card-art catalog-art-${index % 4}`}>
+                <div className={`catalog-card-art catalog-art-${index % 4}${item.media?.length ? ' catalog-card-art-photo' : ''}`}>
                   <span className="catalog-card-kind">{item.type === 'service' ? 'SERVICE' : 'BIEN'}</span>
-                  <span className="catalog-card-icon"><Icon name={item.type === 'service' ? 'spark' : 'bag'} /></span>
+                  {item.media?.[0]
+                    ? <img className="catalog-card-photo" src={apiUrl(`/media/${item.media[0].id}`)} alt={item.media[0].altText || item.title} loading="lazy" />
+                    : <span className="catalog-card-icon"><Icon name={item.type === 'service' ? 'spark' : 'bag'} /></span>}
                   <span className="catalog-card-place"><Icon name="globe" /> {item.locationName || 'RDC'}</span>
                 </div>
                 <div className="catalog-card-copy">

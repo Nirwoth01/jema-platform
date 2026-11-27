@@ -23,6 +23,7 @@ type CatalogListingRow = {
   locationName: string | null;
   sellerName: string;
   publishedAt: Date | null;
+  media: { id: string; altText: string | null; sortOrder: number }[];
 };
 
 const sortOrders = {
@@ -86,6 +87,7 @@ export class CatalogService {
       sellerDescription: string | null;
       sellerSlug: string;
       publishedAt: Date | null;
+      media: { id: string; altText: string | null; sortOrder: number }[];
     }>(
       [
         'SELECT l.id, l.slug, COALESCE(listing_translation.title, l.slug) AS title, listing_translation.description,',
@@ -94,7 +96,10 @@ export class CatalogService {
         '       l.price_negotiable AS negotiable, l.condition_code AS "conditionCode",',
         '       l.service_duration_minutes AS "serviceDurationMinutes", location.name AS "locationName",',
         '       s.display_name AS "sellerName", s.description AS "sellerDescription", s.slug AS "sellerSlug",',
-        '       l.published_at AS "publishedAt"',
+        '       l.published_at AS "publishedAt",',
+        `       COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order) ORDER BY lm.sort_order)
+                  FROM listing_media lm JOIN file_assets fa ON fa.id = lm.file_asset_id
+                  WHERE lm.listing_id = l.id AND fa.access_scope = 'public'), '[]'::json) AS media`,
         'FROM listings l',
         'JOIN seller_profiles s ON s.id = l.seller_profile_id',
         'JOIN categories c ON c.id = l.category_id',
@@ -198,7 +203,10 @@ export class CatalogService {
         '  l.price_negotiable AS negotiable,',
         '  location.name AS "locationName",',
         '  s.display_name AS "sellerName",',
-        '  l.published_at AS "publishedAt"',
+        '  l.published_at AS "publishedAt",',
+        `  COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order) ORDER BY lm.sort_order)
+                   FROM listing_media lm JOIN file_assets fa ON fa.id = lm.file_asset_id
+                   WHERE lm.listing_id = l.id AND fa.access_scope = 'public'), '[]'::json) AS media`,
         fromClause,
         'ORDER BY ' + sortOrders[query.sort ?? 'recent'],
         'LIMIT $' + (listValues.length - 1) + ' OFFSET $' + listValues.length,

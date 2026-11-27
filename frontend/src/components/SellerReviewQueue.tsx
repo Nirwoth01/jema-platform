@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ApiError, apiRequest } from '@/lib/api';
+import { ApiError, apiRequest, apiUrl } from '@/lib/api';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
 
@@ -32,6 +32,7 @@ type ListingReviewItem = {
   sellerName: string;
   sellerVerificationStatus: string;
   createdAt: string;
+  media: { id: string; altText: string | null; sortOrder: number }[];
 };
 
 type ReviewQueue = { sellers: SellerReviewItem[]; listings: ListingReviewItem[] };
@@ -135,6 +136,7 @@ export function SellerReviewQueue() {
                     <div className="seller-review-card-top"><span className="seller-review-kind">{listing.listingType === 'service' ? 'SERVICE' : 'BIEN'}</span><small>{listing.categorySlug.replaceAll('-', ' ')}</small></div>
                     <h3>{listing.title}</h3>
                     <p>{listing.description || 'Aucune description fournie.'}</p>
+                    {listing.media?.length ? <div className="seller-review-media-grid">{listing.media.map((image) => <ReviewImagePreview key={image.id} listingId={listing.id} imageId={image.id} alt={image.altText || listing.title} />)}</div> : <small className="seller-review-no-media">Aucune photo jointe.</small>}
                     <div className="seller-review-contact"><span>{listing.sellerName}</span><strong>{formatPrice(listing.price, listing.currencyCode)}{listing.priceNegotiable ? ' · négociable' : ''}</strong></div>
                     {!sellerReady && <div className="seller-review-dependency"><Icon name="shield" /> Le vendeur doit d’abord être vérifié.</div>}
                     <label className="seller-field"><span>Note de décision <small>Obligatoire en cas de refus</small></span><textarea value={notes[key] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [key]: event.target.value }))} rows={2} maxLength={1000} placeholder="Ex. Le titre ne correspond pas à la description." /></label>
@@ -148,4 +150,21 @@ export function SellerReviewQueue() {
       </section>
     </main>
   );
+}
+
+function ReviewImagePreview({ listingId, imageId, alt }: { listingId: string; imageId: string; alt: string }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = '';
+    fetch(apiUrl(`/seller/review/listings/${listingId}/media/${imageId}`), {
+      credentials: 'include', cache: 'no-store', signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw new Error('Image indisponible');
+      objectUrl = URL.createObjectURL(await response.blob());
+      if (!controller.signal.aborted) setSrc(objectUrl);
+    }).catch(() => undefined);
+    return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [imageId, listingId]);
+  return src ? <img src={src} alt={alt} /> : <div className="seller-review-media-placeholder">Chargement…</div>;
 }

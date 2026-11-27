@@ -68,6 +68,7 @@ Le catalogue est accessible sans compte :
 | `GET` | `/api/v1/catalog/categories?language=fr&type=product` | Liste les catégories actives, avec traduction française ou anglaise. Le filtre `type` accepte `product` ou `service`. |
 | `GET` | `/api/v1/catalog/listings` | Liste les annonces publiées par des vendeurs actifs et vérifiés, avec filtres et pagination. |
 | `GET` | `/api/v1/catalog/listings/:slug` | Retourne le détail d’une annonce publiée par un vendeur actif et vérifié. |
+| `GET` | `/api/v1/media/:assetId` | Sert une photo uniquement si elle appartient à une annonce publiée d’un vendeur actif et vérifié. |
 
 Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `currency` (`CDF` ou `USD`), `minPrice`, `maxPrice`, `sort` (`recent`, `price_asc`, `price_desc`), `page`, `limit` (1 à 48) et `language` (`fr` ou `en`). Les bornes de prix exigent une devise et les montants sont retournés sous forme de chaînes décimales exactes.
 
@@ -90,6 +91,12 @@ Les routes vendeur exigent une session active et la protection CSRF. Chaque opé
 | `POST` | `/api/v1/seller/listings/:id/resume` | Soumet une annonce en pause à une nouvelle révision. |
 | `POST` | `/api/v1/seller/listings/:id/archive` | Archive une annonce appartenant au vendeur. |
 | `POST` | `/api/v1/seller/me/verification` | Renvoie une demande vendeur refusée ou expirée en vérification. |
+| `POST` | `/api/v1/seller/listings/:id/media` | Ajoute une image JPEG, PNG ou WebP (5 Mo maximum; cinq images par annonce). Le champ multipart s’appelle `image`. |
+| `PATCH` | `/api/v1/seller/listings/:id/media/order` | Réordonne les images avec `{ "assetIds": ["…"] }`; la première est la photo principale. |
+| `DELETE` | `/api/v1/seller/listings/:id/media/:assetId` | Supprime une image de l’annonce. |
+| `GET` | `/api/v1/seller/listings/:id/media/:assetId` | Affiche une image au propriétaire, y compris pour un brouillon. |
+
+Les fichiers locaux sont enregistrés dans `backend/storage/` (modifiable via `MEDIA_STORAGE_PATH`) et ignorés par Git. Les images du catalogue sont servies par `GET /api/v1/media/:assetId` uniquement si l’annonce est publiée et que le vendeur est actif et vérifié. En production, configurez un stockage objet durable avant de déployer plusieurs instances.
 
 Les montants restent des chaînes décimales exactes : CDF sans fraction, USD avec au plus deux décimales. Les annonces ne sont publiques qu’après validation de l’annonce et activation/vérification du vendeur par Jema.
 
@@ -102,6 +109,7 @@ Les montants restent des chaînes décimales exactes : CDF sans fraction, USD av
 | `POST` | `/api/v1/seller/review/sellers/:id/reject` | Refuse l’espace avec un motif; le vendeur peut représenter sa demande. |
 | `POST` | `/api/v1/seller/review/listings/:id/approve` | Publie l’annonce si son vendeur est vérifié et actif. |
 | `POST` | `/api/v1/seller/review/listings/:id/reject` | Refuse l’annonce avec un motif. |
+| `GET` | `/api/v1/seller/review/listings/:id/media/:assetId` | Permet à la modération de consulter une image d’une annonce en attente. |
 
 Ces routes sont réservées aux rôles `moderator` et `administrator`, en plus de l’authentification et de la protection CSRF. Pour un environnement local uniquement, après avoir créé et vérifié votre compte, remplacez `VOTRE_EMAIL` puis exécutez dans pgAdmin :
 
@@ -121,6 +129,7 @@ La vérification actuelle repose sur les coordonnées déjà vérifiées du comp
 - `src/auth` : inscription, vérification, sessions, connexion et récupération.
 - `src/users` : lecture et modification du profil courant.
 - `src/catalog` : catégories et consultation publique des annonces.
+- `src/media` : stockage local, gestion des photos d’annonce et diffusion des images publiées.
 - `src/seller` : espace vendeur, gestion des annonces et file de révision protégée.
 - `src/common/security` : cookies, contrôle CSRF et garde de session.
 - `src/health` : disponibilité HTTP et base de données.

@@ -11,6 +11,7 @@ const environmentSchema = z.object({
   DATABASE_USER: z.string().trim().min(1).default('postgres'),
   DATABASE_PASSWORD: z.string().min(1, 'est requis'),
   DATABASE_SSL: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  MEDIA_STORAGE_PATH: z.string().trim().min(1).default('storage'),
   CORS_ORIGINS: z.string().default('http://localhost:3000,http://127.0.0.1:3000'),
   AUTH_TOKEN_PEPPER: z.string()
     .min(43, 'doit contenir au moins 32 octets aléatoires en base64url')

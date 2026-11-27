@@ -1,5 +1,9 @@
 const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:3001/api/v1').replace(/\/$/, '');
 
+export function apiUrl(path: string): string {
+  return `${apiBaseUrl}${path}`;
+}
+
 let csrfToken: string | null = null;
 
 type ApiErrorBody = {
@@ -52,7 +56,8 @@ export async function apiRequest<T>(
   const method = (options.method ?? 'GET').toUpperCase();
   const changesData = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  const isMultipart = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (options.body && !isMultipart && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
   if (changesData) headers.set('X-CSRF-Token', await getCsrfToken());
 

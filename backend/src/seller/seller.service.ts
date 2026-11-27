@@ -41,6 +41,7 @@ type SellerListingRow = {
   serviceDurationMinutes: number | null;
   createdAt: Date;
   updatedAt: Date;
+  media: { id: string; altText: string | null; sortOrder: number }[];
 };
 
 const profileSelect = `
@@ -66,7 +67,11 @@ const listingSelect = `
             ORDER BY created_at DESC LIMIT 1)
          ELSE NULL END AS "moderationNote",
          l.service_duration_minutes AS "serviceDurationMinutes", l.created_at AS "createdAt",
-         l.updated_at AS "updatedAt"
+         l.updated_at AS "updatedAt",
+         COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order)
+                   ORDER BY lm.sort_order)
+                   FROM listing_media lm JOIN file_assets fa ON fa.id = lm.file_asset_id
+                   WHERE lm.listing_id = l.id), '[]'::json) AS media
   FROM listings l
   JOIN categories c ON c.id = l.category_id
   LEFT JOIN listing_translations t ON t.listing_id = l.id AND t.language_code = 'fr'`;

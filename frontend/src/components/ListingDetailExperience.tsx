@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ApiError, apiRequest } from '@/lib/api';
+import { ApiError, apiRequest, apiUrl } from '@/lib/api';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
 
@@ -24,6 +24,7 @@ type ListingDetail = {
   sellerDescription: string | null;
   sellerSlug: string;
   publishedAt: string | null;
+  media: { id: string; altText: string | null; sortOrder: number }[];
 };
 
 type Props = { slug: string };
@@ -43,6 +44,7 @@ export function ListingDetailExperience({ slug }: Props) {
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,12 +67,15 @@ export function ListingDetailExperience({ slug }: Props) {
           <section className="listing-detail-error"><span><Icon name="bag" /></span><h1>Annonce indisponible.</h1><p>{error || 'Cette annonce n’existe pas ou n’est plus publiée.'}</p><Link className="button button-primary" href="/catalogue">Retour au catalogue <Icon name="arrow-up-right" /></Link></section>
         ) : (
           <div className="listing-detail-grid">
-            <section className={`listing-detail-art catalog-art-${listing.type === 'service' ? '2' : '0'}`}>
-              <span className="catalog-card-kind">{listing.type === 'service' ? 'SERVICE' : 'BIEN'}</span>
-              <span className="listing-detail-art-icon"><Icon name={listing.type === 'service' ? 'spark' : 'bag'} /></span>
-              <span className="catalog-card-place"><Icon name="globe" /> {listing.locationName || 'RDC'}</span>
-              <span className="listing-detail-art-caption">JEMA · {listing.categoryName}</span>
-            </section>
+            <div className="listing-detail-gallery">
+              <section className={`listing-detail-art catalog-art-${listing.type === 'service' ? '2' : '0'}${listing.media?.length ? ' listing-detail-art-photo' : ''}`}>
+                {listing.media?.length ? <img className="listing-detail-photo" src={apiUrl(`/media/${(listing.media.find((image) => image.id === selectedImageId) ?? listing.media[0])!.id}`)} alt={(listing.media.find((image) => image.id === selectedImageId) ?? listing.media[0])!.altText || listing.title} /> : <span className="listing-detail-art-icon"><Icon name={listing.type === 'service' ? 'spark' : 'bag'} /></span>}
+                <span className="catalog-card-kind">{listing.type === 'service' ? 'SERVICE' : 'BIEN'}</span>
+                <span className="catalog-card-place"><Icon name="globe" /> {listing.locationName || 'RDC'}</span>
+                <span className="listing-detail-art-caption">JEMA · {listing.categoryName}</span>
+              </section>
+              {listing.media?.length > 1 && <div className="listing-detail-thumbnails" aria-label="Photos de l’annonce">{listing.media.map((image) => <button key={image.id} type="button" className={image.id === (selectedImageId ?? listing.media[0]?.id) ? 'active' : ''} aria-label={`Afficher ${image.altText || 'la photo'}`} onClick={() => setSelectedImageId(image.id)}><img src={apiUrl(`/media/${image.id}`)} alt="" loading="lazy" /></button>)}</div>}
+            </div>
             <section className="listing-detail-copy">
               <div className="catalog-card-category">{listing.categoryName}</div>
               <h1>{listing.title}</h1>
