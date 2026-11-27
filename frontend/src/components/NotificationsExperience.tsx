@@ -33,6 +33,7 @@ function targetFor(notification: NotificationItem): string {
     if (typeof payload.listingId === 'string') return `/mon-espace/annonces/${encodeURIComponent(payload.listingId)}`;
   }
   if (notification.type === 'seller_review') return '/mon-espace/vendeur';
+  if (notification.type === 'report_update') return '/mon-espace/signalements';
   return '/mon-espace';
 }
 

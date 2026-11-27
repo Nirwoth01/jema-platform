@@ -123,6 +123,17 @@ Toutes les routes nécessitent une session active; les écritures sont protégé
 
 L’interface vendeur affiche une cloche avec compteur et un centre de notifications. Les canaux e-mail, SMS et push restent à intégrer.
 
+## Signalement d’annonces
+
+Un acheteur connecté peut signaler une annonce publiée depuis sa page de détail et suivre l’état de son dossier dans son espace. Le même compte ne peut pas signaler deux fois la même annonce pendant 30 jours et est limité à cinq signalements par période de 24 heures. L’auteur d’une annonce ne peut pas la signaler.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `POST` | `/api/v1/reports/listings/:listingId` | Enregistre `{ "reasonCode": "misleading", "details": "…" }`. Les motifs pris en charge sont `misleading`, `prohibited_goods`, `counterfeit`, `incorrect_category`, `duplicate`, `inappropriate` et `other`. |
+| `GET` | `/api/v1/reports/mine` | Retourne les 100 signalements récents du compte courant et leur état. |
+
+Les modérateurs et administrateurs peuvent consulter la file, prendre un dossier en charge ou le libérer. Pour fermer un dossier, ils fournissent une note de décision; ils peuvent classer le signalement sans suite ou mettre l’annonce en pause. Chaque décision est inscrite dans `moderation_actions`; l’auteur du signalement et le vendeur reçoivent une notification appropriée.
+
 ## Espace vendeur
 
 Les routes vendeur exigent une session active et la protection CSRF. Chaque opération vérifie que l’espace vendeur ou l’annonce appartient à l’utilisateur courant.
@@ -160,6 +171,11 @@ Les montants restent des chaînes décimales exactes : CDF sans fraction, USD av
 | Méthode | Route | Usage |
 | --- | --- | --- |
 | `GET` | `/api/v1/seller/review/queue` | Liste les espaces vendeurs et annonces à examiner. |
+| `GET` | `/api/v1/seller/review/reports` | Liste les signalements d’annonces ouverts ou en cours d’examen. |
+| `POST` | `/api/v1/seller/review/reports/:reportId/claim` | Prend un signalement ouvert en charge pour le modérateur courant. |
+| `POST` | `/api/v1/seller/review/reports/:reportId/release` | Remet en file un signalement pris en charge par le modérateur courant. |
+| `POST` | `/api/v1/seller/review/reports/:reportId/dismiss` | Classe le signalement sans suite avec une note de décision. |
+| `POST` | `/api/v1/seller/review/reports/:reportId/hide-listing` | Met l’annonce publiée en pause et clôt le signalement avec une note de décision. |
 | `POST` | `/api/v1/seller/review/sellers/:id/approve` | Active et vérifie l’espace vendeur; trace la décision. |
 | `POST` | `/api/v1/seller/review/sellers/:id/reject` | Refuse l’espace avec un motif; le vendeur peut représenter sa demande. |
 | `POST` | `/api/v1/seller/review/listings/:id/approve` | Publie l’annonce si son vendeur est vérifié et actif. |

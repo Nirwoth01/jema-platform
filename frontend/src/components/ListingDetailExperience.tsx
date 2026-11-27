@@ -60,6 +60,12 @@ export function ListingDetailExperience({ slug }: Props) {
   const [cartError, setCartError] = useState('');
   const [cartAdded, setCartAdded] = useState(false);
   const [cartLoginRequired, setCartLoginRequired] = useState(false);
+  const [reportReason, setReportReason] = useState('misleading');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [reportLoginRequired, setReportLoginRequired] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
   const selectedVariant = listing?.variants?.find((variant) => variant.id === selectedVariantId);
   const displayedPrice = selectedVariant?.priceOverride ?? listing?.price ?? '0';
   const displayedCurrency = selectedVariant?.currencyCode ?? listing?.currency ?? 'CDF';
@@ -125,6 +131,27 @@ export function ListingDetailExperience({ slug }: Props) {
     }
   }
 
+  async function submitReport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!listing) return;
+    setReportBusy(true);
+    setReportError('');
+    setReportLoginRequired(false);
+    try {
+      await apiRequest(`/reports/listings/${listing.id}`, {
+        method: 'POST',
+        body: JSON.stringify({ reasonCode: reportReason, details: reportDetails.trim() || undefined }),
+      });
+      setReportSubmitted(true);
+      setReportDetails('');
+    } catch (requestError) {
+      if (requestError instanceof ApiError && requestError.status === 401) setReportLoginRequired(true);
+      else setReportError(requestError instanceof Error ? requestError.message : 'Le signalement n’a pas pu être envoyé.');
+    } finally {
+      setReportBusy(false);
+    }
+  }
+
   return (
     <main className="listing-detail-page">
       <header className="account-header"><div className="container account-header-inner"><Brand /><Link className="account-back" href="/catalogue"><Icon name="arrow" /> Catalogue</Link></div></header>
@@ -181,6 +208,25 @@ export function ListingDetailExperience({ slug }: Props) {
                   <button className="button button-primary" type="submit" disabled={inquiryBusy || inquiry.trim().length < 5}>{inquiryBusy ? 'Envoi…' : 'Contacter le vendeur'} <Icon name="arrow-up-right" /></button>
                 </form>
               </section>}
+              <details className="listing-report-panel">
+                <summary><Icon name="shield" /> Signaler cette annonce</summary>
+                {reportSubmitted ? <div className="listing-report-success" role="status"><span>Merci, votre signalement a été transmis à l’équipe Jema.</span><Link href="/mon-espace/signalements">Suivre mes signalements</Link></div> : <form onSubmit={(event) => void submitReport(event)}>
+                  <p>Signalez un contenu qui enfreint les règles de la plateforme. Votre identité ne sera pas communiquée au vendeur.</p>
+                  <label><span>Motif</span><select value={reportReason} onChange={(event) => setReportReason(event.target.value)}>
+                    <option value="misleading">Information trompeuse</option>
+                    <option value="prohibited_goods">Article interdit</option>
+                    <option value="counterfeit">Contrefaçon ou fraude</option>
+                    <option value="incorrect_category">Mauvaise catégorie</option>
+                    <option value="duplicate">Annonce en double</option>
+                    <option value="inappropriate">Contenu inapproprié</option>
+                    <option value="other">Autre motif</option>
+                  </select></label>
+                  <label><span>Détails {reportReason === 'other' ? '(obligatoires)' : '(facultatifs)'}</span><textarea value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={1000} rows={3} required={reportReason === 'other'} placeholder="Décrivez brièvement ce qui vous préoccupe…" /></label>
+                  {reportError && <small className="listing-contact-error" role="alert">{reportError}</small>}
+                  {reportLoginRequired && <small className="listing-contact-login">Connectez-vous pour signaler une annonce. <Link href="/connexion">Se connecter</Link></small>}
+                  <button className="button button-quiet" type="submit" disabled={reportBusy}>{reportBusy ? 'Transmission…' : 'Envoyer le signalement'}</button>
+                </form>}
+              </details>
               {listing.publishedAt && <small className="listing-detail-date">Publié le {new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(listing.publishedAt))}</small>}
             </section>
           </div>

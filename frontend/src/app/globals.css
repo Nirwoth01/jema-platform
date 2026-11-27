@@ -1135,6 +1135,59 @@ button { color: inherit; }
 .address-privacy-note { margin: 15px 0 0; color: var(--muted); font-size: 7px; line-height: 1.6; }
 @media (max-width: 800px) { .address-content-grid { grid-template-columns: 1fr; } .address-form-card { order: -1; } }
 @media (max-width: 560px) { .address-shell { width: calc(100% - 28px); padding-block: 33px 58px; } .address-list { grid-template-columns: 1fr; } .address-heading-mark { display: none; } }
+
+/* Trust and safety reports */
+.listing-report-panel { margin-top: 15px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 7px; background: rgba(18, 27, 38, .58); }
+.listing-report-panel summary { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 8px; font-weight: 650; cursor: pointer; list-style: none; }
+.listing-report-panel summary::-webkit-details-marker { display: none; }
+.listing-report-panel summary::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 14px; }
+.listing-report-panel[open] summary::after { content: '−'; }
+.listing-report-panel summary svg { width: 13px; height: 13px; color: var(--accent); }
+.listing-report-panel form { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+.listing-report-panel form > p { margin: 0; color: var(--muted); font-size: 8px; line-height: 1.6; }
+.listing-report-panel form label { display: flex; flex-direction: column; gap: 5px; color: var(--muted-strong); font-size: 7px; font-weight: 650; }
+.listing-report-panel select, .listing-report-panel textarea { width: 100%; padding: 8px; border: 1px solid var(--line-strong); border-radius: 5px; outline: none; background: #0b1119; color: var(--ink); font: inherit; font-size: 8px; }
+.listing-report-panel textarea { line-height: 1.5; resize: vertical; }
+.listing-report-panel select:focus, .listing-report-panel textarea:focus { border-color: rgba(121, 182, 255, .65); }
+.listing-report-panel .button { align-self: flex-start; min-height: 34px; font-size: 7px; }
+.listing-report-success { display: flex; align-items: flex-start; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted-strong); font-size: 8px; line-height: 1.5; }
+.listing-report-success a { color: var(--accent); text-decoration: underline; }
+.seller-review-reports { grid-column: 1 / -1; }
+.seller-review-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.seller-report-card { min-width: 0; margin-top: 0; }
+.seller-report-status { padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted-strong); font-size: 6px; font-weight: 750; letter-spacing: .08em; }
+.seller-report-status.report-open { border-color: rgba(237, 186, 105, .28); color: #dfbd7b; }
+.seller-report-status.report-reviewing { border-color: rgba(121, 182, 255, .28); color: var(--accent); }
+.seller-report-target { align-self: flex-start; color: var(--accent); font-size: 8px; text-decoration: underline; }
+.seller-report-claim { align-self: flex-start; min-height: 31px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: transparent; color: var(--muted-strong); font-size: 7px; font-weight: 650; cursor: pointer; }
+.seller-report-claim:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.seller-report-claim:disabled { opacity: .55; cursor: wait; }
+.seller-review-actions.seller-report-actions { flex-wrap: wrap; }
+.seller-review-actions.seller-report-actions button { min-height: 32px; font-size: 7px; }
+.my-reports-shell { max-width: 930px; padding-block: 50px 85px; }
+.my-reports-heading { margin-bottom: 20px; }
+.my-reports-heading h1 { margin: 9px 0 8px; font-size: clamp(36px, 5vw, 52px); line-height: 1; letter-spacing: -.065em; }
+.my-reports-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.my-reports-list { display: flex; flex-direction: column; gap: 8px; }
+.my-report-card { padding: 15px 17px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.my-report-status { display: flex; align-items: center; gap: 7px; color: var(--muted-strong); font-size: 7px; font-weight: 650; }
+.my-report-status time { margin-left: auto; color: var(--muted); font-size: 7px; font-weight: 400; }
+.my-report-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.my-report-status-dot.status-open { background: #dfbd7b; }
+.my-report-status-dot.status-reviewing { background: var(--accent); }
+.my-report-status-dot.status-actioned { background: #83c4aa; }
+.my-report-status-dot.status-dismissed { background: #8291a2; }
+.my-report-card h2 { margin: 12px 0 5px; font-size: 13px; font-weight: 650; }
+.my-report-reason { color: var(--accent); font-size: 8px; font-weight: 650; }
+.my-report-card p { margin: 9px 0 0; color: var(--muted-strong); font-size: 8px; line-height: 1.65; white-space: pre-line; }
+.my-report-card > a { display: inline-block; margin-top: 9px; color: var(--accent); font-size: 8px; }
+.my-report-card > small { display: block; margin-top: 9px; color: var(--muted); font-size: 7px; line-height: 1.5; }
+.my-reports-empty { display: flex; align-items: center; flex-direction: column; gap: 9px; padding: 48px 20px; border: 1px dashed var(--line-strong); border-radius: 9px; text-align: center; }
+.my-reports-empty > span { color: var(--accent); font-size: 23px; }
+.my-reports-empty h2 { margin: 0; font-size: 16px; }
+.my-reports-empty p { max-width: 410px; margin: 0 0 4px; color: var(--muted); font-size: 9px; line-height: 1.7; }
+.my-reports-empty .button { min-height: 35px; font-size: 8px; }
+@media (max-width: 760px) { .seller-review-report-grid { grid-template-columns: 1fr; } }
 .listing-cart-box { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; padding: 15px; border: 1px solid rgba(121, 182, 255, .18); border-radius: 8px; background: rgba(121, 182, 255, .035); }
 .listing-cart-box > div > span { color: var(--accent); font-size: 7px; font-weight: 700; letter-spacing: .11em; }
 .listing-cart-box h2 { margin: 5px 0; font-size: 13px; font-weight: 650; }

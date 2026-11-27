@@ -106,13 +106,14 @@ export class NotificationsService {
        FROM (VALUES
          ('new_message', 'Messages', 'Quand un acheteur ou un vendeur vous écrit.'),
          ('seller_review', 'Espace vendeur', 'Quand Jema traite votre demande vendeur.'),
-         ('listing_review', 'Annonces', 'Quand Jema publie ou refuse une annonce.')
+         ('listing_review', 'Annonces', 'Quand Jema publie ou refuse une annonce.'),
+         ('report_update', 'Signalements', 'Quand Jema traite un signalement que vous avez envoyé.')
        ) AS supported(type, title, description)
        LEFT JOIN notification_preferences preference
          ON preference.user_id = $1 AND preference.channel = 'in_app'
         AND preference.notification_type = supported.type
        ORDER BY CASE supported.type
-         WHEN 'new_message' THEN 1 WHEN 'seller_review' THEN 2 ELSE 3 END`,
+         WHEN 'new_message' THEN 1 WHEN 'seller_review' THEN 2 WHEN 'listing_review' THEN 3 ELSE 4 END`,
       [userId],
     );
     return result.rows;

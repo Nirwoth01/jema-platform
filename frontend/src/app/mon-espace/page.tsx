@@ -166,6 +166,7 @@ export default function AccountPage() {
             <NotificationBell />
             <Link className="account-review-link" href="/panier">Panier</Link>
             <Link className="account-review-link" href="/mon-espace/adresses">Adresses</Link>
+            <Link className="account-review-link" href="/mon-espace/signalements">Mes signalements</Link>
             <Link className="account-review-link" href="/mon-espace/messages">Messages</Link>
             {user?.roles.some((role) => role === 'moderator' || role === 'administrator') && <Link className="account-review-link" href="/mon-espace/revision">File de révision <Icon name="arrow-up-right" /></Link>}
             <Link className="account-back" href="/"><Icon name="arrow" /> Retour à Jema</Link>

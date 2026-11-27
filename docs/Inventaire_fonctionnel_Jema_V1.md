@@ -28,10 +28,10 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 13. **Commissions et reversements** — règles configurables par modèle/catégorie, calcul figé par commande, suivi des sommes dues, paiements vendeurs, échecs et rapprochement.
 14. **Remboursements et retours** — demandes de retour, remboursements partiels ou complets, décision, motif, statut et référence opérateur.
 15. **Monnaies et taux** — USD et CDF, historique des taux, règle commerciale initiale de Jema de 1 USD = 2 300 CDF et taux figé dans chaque devis/commande.
-16. **Messagerie** — conversations directes acheteur-vendeur avec messages texte depuis les annonces publiées en place; conversations liées à une commande ou demande, support, pièces jointes privées et signalements à construire.
+16. **Messagerie** — conversations directes acheteur-vendeur avec messages texte depuis les annonces publiées et notifications de nouveaux messages en place; conversations liées à une commande ou demande, support, pièces jointes privées et signalements de messages restent à construire.
 17. **Groupes d’échange** — groupes publics ou privés, adhésions, rôles de modération, règles, signalements, blocage et départ.
 18. **Notifications** — notifications dans l’application pour les nouveaux messages et les décisions de révision vendeur/annonce, cloche avec compteur, centre de notifications, marquage comme lu et préférences par type en place. Le paramétrage des autres canaux et l’envoi SMS, e-mail ou push restent à construire.
-19. **Avis et confiance** — avis liés à une ligne de commande terminée, signalements d’utilisateurs, annonces, messages ou groupes et actions de modération.
+19. **Avis et confiance** — signalement des annonces, suivi par l’utilisateur, prise en charge par un modérateur, classement sans suite ou mise en pause de l’annonce en place; avis après commande terminée et signalements d’utilisateurs, messages ou groupes restent à construire.
 20. **Support et litiges** — dossiers reliés à un compte, une commande ou une recherche ; assignation à un agent, preuves et suivi de résolution.
 21. **Administration** — gestion des rôles, catégories, annonces, zones, règles de commission, taux de change, mandats, paiements, reversements et politiques.
 22. **Journalisation financière et audit** — événements de paiement, traces d’approbation, grand livre à débits/crédits équilibrés et journal des actions d’administration.
