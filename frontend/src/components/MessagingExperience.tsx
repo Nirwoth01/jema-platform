@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ApiError, apiRequest } from '@/lib/api';
 import { Brand } from './Brand';
+import { NotificationBell } from './NotificationBell';
 
 type ConversationSummary = {
   id: string;
@@ -95,7 +96,7 @@ export function MessagingExperience({ conversationId }: Props) {
 
   return (
     <main className="messaging-page">
-      <header className="account-header"><div className="container account-header-inner"><Brand /><div className="account-header-actions"><Link className="account-back" href="/mon-espace">Mon espace vendeur</Link><Link className="account-back" href="/catalogue">Catalogue</Link></div></div></header>
+      <header className="account-header"><div className="container account-header-inner"><Brand /><div className="account-header-actions"><NotificationBell /><Link className="account-back" href="/mon-espace">Mon espace vendeur</Link><Link className="account-back" href="/catalogue">Catalogue</Link></div></div></header>
       <section className="messaging-shell container">
         <div className="messaging-heading"><div className="eyebrow"><span className="eyebrow-line" /> ÉCHANGES SUR JEMA</div><h1>Vos messages.</h1><p>Échangez avec les vendeurs au sujet de leurs annonces. Gardez les paiements et informations sensibles hors des messages.</p></div>
         {error && <div className="form-error messaging-error" role="alert"><span className="error-mark">!</span><span>{error}</span></div>}

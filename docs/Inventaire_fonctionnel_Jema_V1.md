@@ -6,18 +6,18 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 
 ## État d’implémentation
 
-- **Comptes et accès :** première version de l’API en place — inscription, vérification, connexion, sessions, déconnexion, récupération du mot de passe et profil courant.
-- **Catalogue et espace vendeur :** consultation publique avec pages de détail, catégories initiales, création/correction d’espace vendeur, annonces, transitions principales et file de révision réservée aux modérateurs/administrateurs. Le dépôt de justificatifs et les médias d’annonces restent à implémenter.
+- **Comptes et accès :** première version de l’API en place — inscription, vérification, connexion, sessions, déconnexion, récupération du mot de passe, profil courant et carnet d’adresses privé avec adresse par défaut.
+- **Catalogue et espace vendeur :** consultation publique avec pages de détail, catégories initiales, création/correction d’espace vendeur, annonces, photos, variantes, stock manuel et file de révision réservée aux modérateurs/administrateurs. Le dépôt de justificatifs reste à implémenter.
 - **Livraison SMS/e-mail :** pas encore connectée. Les codes sont retournés uniquement en développement local; un adaptateur fournisseur est requis avant la mise en production.
-- **Autres modules métier :** décrits et prévus, pas encore implémentés.
+- **Autres modules métier :** panier, messagerie directe, révision des vendeurs/annonces et notifications dans l’application (nouveaux messages, décisions de révision, lecture/non-lu) sont amorcés ou disponibles; commandes et services de paiement restent à construire.
 
 ## Modules fonctionnels
 
-1. **Comptes et accès** — inscription, connexion, récupération du mot de passe, vérification du téléphone ou de l’adresse e-mail, sessions, rôles et permissions.
+1. **Comptes et accès** — inscription, connexion, récupération du mot de passe, vérification du téléphone ou de l’adresse e-mail, sessions, rôles et permissions; carnet d’adresses de livraison privé avec choix d’une adresse par défaut.
 2. **Profils vendeurs** — création de la boutique, demande de vérification et examen manuel par l’équipe en place; coordonnées détaillées, justificatifs et destinations Mobile Money vérifiées à construire.
-3. **Catalogue et annonces** — catégories initiales, consultation publique et détail, création/édition et révision avec publication contrôlée en place; variantes, photos et disponibilité à construire.
-4. **Recherche** — recherche textuelle, filtres par catégorie, type, zone, devise et prix, tri et pagination en place. Les filtres par vendeur et disponibilité restent à ajouter.
-5. **Stock** — quantités disponibles, mouvements traçables, réservations temporaires au checkout, annulation ou expiration des réservations.
+3. **Catalogue et annonces** — catégories initiales, consultation publique, détail et boutique vendeur, création/édition, révision avec publication contrôlée, photos et variantes en place.
+4. **Recherche** — recherche textuelle, filtres par catégorie, vendeur, disponibilité en stock, type, zone, devise et prix, tri et pagination en place.
+5. **Stock** — quantités globales ou par variante et journal des ajustements manuels en place; réservations temporaires au checkout, mouvements automatiques de commande et expiration des réservations restent à construire.
 6. **Modèles de vente** — annonce libre par un vendeur, vente confiée à Jema, produit appartenant à Jema, recherche de produits pour un client.
 7. **Mandats de vente confiée** — vendeur mandant, produits confiés, quantités, prix plancher, conditions et commissions convenues.
 8. **Panier et e-commerce** — panier multi-vendeur à devise unique, sélection de variantes, quantités et sous-total courant en place; recalcul final, checkout, commande client et sous-commandes restent à construire.
@@ -30,7 +30,7 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 15. **Monnaies et taux** — USD et CDF, historique des taux, règle commerciale initiale de Jema de 1 USD = 2 300 CDF et taux figé dans chaque devis/commande.
 16. **Messagerie** — conversations directes acheteur-vendeur avec messages texte depuis les annonces publiées en place; conversations liées à une commande ou demande, support, pièces jointes privées et signalements à construire.
 17. **Groupes d’échange** — groupes publics ou privés, adhésions, rôles de modération, règles, signalements, blocage et départ.
-18. **Notifications** — notifications dans l’application et préférences par canal/langue ; l’envoi SMS, e-mail ou push sera réalisé par des adaptateurs du back-end.
+18. **Notifications** — notifications dans l’application pour les nouveaux messages et les décisions de révision vendeur/annonce, cloche avec compteur, centre de notifications, marquage comme lu et préférences par type en place. Le paramétrage des autres canaux et l’envoi SMS, e-mail ou push restent à construire.
 19. **Avis et confiance** — avis liés à une ligne de commande terminée, signalements d’utilisateurs, annonces, messages ou groupes et actions de modération.
 20. **Support et litiges** — dossiers reliés à un compte, une commande ou une recherche ; assignation à un agent, preuves et suivi de résolution.
 21. **Administration** — gestion des rôles, catégories, annonces, zones, règles de commission, taux de change, mandats, paiements, reversements et politiques.

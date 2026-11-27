@@ -105,7 +105,7 @@ export function CartExperience() {
 
   return (
     <main className="cart-page">
-      <header className="account-header"><div className="container account-header-inner"><Brand /><div className="account-header-actions"><Link className="account-back" href="/catalogue">Catalogue</Link><Link className="account-back" href="/mon-espace">Mon espace</Link></div></div></header>
+      <header className="account-header"><div className="container account-header-inner"><Brand /><div className="account-header-actions"><Link className="account-back" href="/catalogue">Catalogue</Link><Link className="account-back" href="/mon-espace/adresses">Adresses</Link><Link className="account-back" href="/mon-espace">Mon espace</Link></div></div></header>
       <section className="cart-shell container">
         <div className="eyebrow"><span className="eyebrow-line" /> VOTRE SÉLECTION</div>
         <div className="cart-heading"><div><h1>Votre panier.</h1><p>Les prix affichés sont les prix actuels des annonces. Aucun article n’est réservé par sa présence dans le panier.</p></div><Link className="button button-quiet" href="/catalogue">Continuer vos achats</Link></div>

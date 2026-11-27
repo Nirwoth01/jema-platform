@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import type { PoolClient } from 'pg';
 import {
   BadRequestException,
   ConflictException,
@@ -7,11 +8,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type {
   CreateSellerListingDto,
   CreateSellerProfileDto,
+  CreateSellerVariantDto,
   UpdateSellerProfileDto,
   UpdateSellerListingDto,
+  UpdateSellerStockDto,
+  UpdateSellerVariantDto,
 } from './seller.dto.js';
 
 type SellerProfileRow = {
@@ -41,7 +46,28 @@ type SellerListingRow = {
   serviceDurationMinutes: number | null;
   createdAt: Date;
   updatedAt: Date;
+  stockQuantity: number | null;
+  stockReservedQuantity: number | null;
+  hasActiveVariants: boolean;
   media: { id: string; altText: string | null; sortOrder: number }[];
+};
+
+type SellerVariantRow = {
+  id: string;
+  label: string;
+  isActive: boolean;
+  priceOverride: string | null;
+  currencyCode: 'CDF' | 'USD' | null;
+  stockQuantity: number | null;
+  stockReservedQuantity: number | null;
+};
+
+type OwnedListingRow = {
+  id: string;
+  sellerProfileId: string;
+  listingType: 'product' | 'service';
+  status: string;
+  currencyCode: 'CDF' | 'USD';
 };
 
 const profileSelect = `
@@ -68,6 +94,14 @@ const listingSelect = `
          ELSE NULL END AS "moderationNote",
          l.service_duration_minutes AS "serviceDurationMinutes", l.created_at AS "createdAt",
          l.updated_at AS "updatedAt",
+         (SELECT stock.on_hand_quantity FROM inventory_balances stock
+          WHERE stock.listing_id = l.id AND stock.variant_id IS NULL
+            AND stock.stock_owner_seller_profile_id = l.seller_profile_id) AS "stockQuantity",
+         (SELECT stock.reserved_quantity FROM inventory_balances stock
+          WHERE stock.listing_id = l.id AND stock.variant_id IS NULL
+            AND stock.stock_owner_seller_profile_id = l.seller_profile_id) AS "stockReservedQuantity",
+         EXISTS (SELECT 1 FROM listing_variants active_variant
+                 WHERE active_variant.listing_id = l.id AND active_variant.is_active) AS "hasActiveVariants",
          COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order)
                    ORDER BY lm.sort_order)
                    FROM listing_media lm JOIN file_assets fa ON fa.id = lm.file_asset_id
@@ -109,7 +143,10 @@ function isUniqueViolation(error: unknown): boolean {
 
 @Injectable()
 export class SellerService {
-  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async getWorkspace(userId: string) {
     const profileResult = await this.database.query<SellerProfileRow>(profileSelect, [userId]);
@@ -329,8 +366,8 @@ export class SellerService {
   async reviewSeller(sellerProfileId: string, moderatorId: string, approve: boolean, reviewerNote?: string) {
     if (!approve && !reviewerNote?.trim()) throw new BadRequestException('Indiquez le motif du refus.');
     const reviewed = await this.database.transaction(async (client) => {
-      const profileResult = await client.query<SellerProfileRow>(
-        `SELECT id, display_name AS "displayName", slug, description,
+      const profileResult = await client.query<SellerProfileRow & { ownerUserId: string }>(
+        `SELECT id, owner_user_id AS "ownerUserId", display_name AS "displayName", slug, description,
                 default_currency_code AS "defaultCurrencyCode", profile_status AS "profileStatus",
                 verification_status AS "verificationStatus", created_at AS "createdAt"
          FROM seller_profiles WHERE id = $1 AND seller_type = 'merchant' LIMIT 1 FOR UPDATE`,
@@ -370,6 +407,14 @@ export class SellerService {
          VALUES ($1, 'seller_profile', $2, $3, $4)`,
         [moderatorId, sellerProfileId, approve ? 'seller_approved' : 'seller_rejected', reviewerNote?.trim() || null],
       );
+      await this.notifications.createInTransaction(client, profile.ownerUserId, {
+        type: 'seller_review',
+        title: approve ? 'Votre espace vendeur est vérifié' : 'Votre demande vendeur nécessite une correction',
+        body: approve
+          ? 'Votre boutique peut maintenant publier des annonces sur Jema.'
+          : `Consultez la note de révision et mettez à jour votre demande.${reviewerNote?.trim() ? ` Motif : ${reviewerNote.trim()}` : ''}`,
+        payload: { sellerProfileId },
+      });
       const result = updated.rows[0];
       if (!result) throw new NotFoundException('Espace vendeur introuvable.');
       return result;
@@ -382,13 +427,18 @@ export class SellerService {
     await this.database.transaction(async (client) => {
       const listingResult = await client.query<{
         id: string;
+        slug: string;
+        title: string;
+        ownerUserId: string | null;
         status: string;
         profileStatus: string;
         verificationStatus: string;
       }>(
-        `SELECT l.id, l.status, s.profile_status AS "profileStatus",
-                s.verification_status AS "verificationStatus"
+        `SELECT l.id, l.slug, COALESCE(t.title, l.slug) AS title,
+                s.owner_user_id AS "ownerUserId", l.status,
+                s.profile_status AS "profileStatus", s.verification_status AS "verificationStatus"
          FROM listings l JOIN seller_profiles s ON s.id = l.seller_profile_id
+         LEFT JOIN listing_translations t ON t.listing_id = l.id AND t.language_code = 'fr'
          WHERE l.id = $1 LIMIT 1 FOR UPDATE OF l, s`,
         [listingId],
       );
@@ -409,6 +459,16 @@ export class SellerService {
          VALUES ($1, 'listing', $2, $3, $4)`,
         [moderatorId, listingId, approve ? 'listing_published' : 'listing_rejected', reviewerNote?.trim() || null],
       );
+      if (listing.ownerUserId) {
+        await this.notifications.createInTransaction(client, listing.ownerUserId, {
+          type: 'listing_review',
+          title: approve ? 'Votre annonce est publiée' : 'Votre annonce nécessite une correction',
+          body: approve
+            ? `« ${listing.title} » est maintenant visible dans le catalogue Jema.`
+            : `Consultez la note de révision et modifiez « ${listing.title} ».${reviewerNote?.trim() ? ` Motif : ${reviewerNote.trim()}` : ''}`,
+          payload: { listingId, listingSlug: listing.slug, status: approve ? 'published' : 'rejected' },
+        });
+      }
     });
     const result = await this.database.query<SellerListingRow>(`${listingSelect} WHERE l.id = $1 LIMIT 1`, [listingId]);
     const listing = result.rows[0];
@@ -484,6 +544,88 @@ export class SellerService {
     });
 
     return this.getOwnedListing(userId, listingId);
+  }
+
+  async getVariants(userId: string, listingId: string) {
+    const listingResult = await this.database.query<OwnedListingRow & { title: string; price: string }>(
+      `SELECT l.id, l.seller_profile_id AS "sellerProfileId", l.listing_type AS "listingType",
+              l.status, l.currency_code AS "currencyCode", l.base_price::text AS price,
+              COALESCE(translation.title, l.slug) AS title
+       FROM listings l
+       JOIN seller_profiles s ON s.id = l.seller_profile_id
+       LEFT JOIN listing_translations translation ON translation.listing_id = l.id AND translation.language_code = 'fr'
+       WHERE l.id = $1 AND s.owner_user_id = $2 AND s.seller_type = 'merchant'
+       LIMIT 1`,
+      [listingId, userId],
+    );
+    const listing = listingResult.rows[0];
+    if (!listing) throw new NotFoundException('Annonce introuvable.');
+    if (listing.listingType !== 'product') throw new BadRequestException('Les variantes concernent uniquement les biens.');
+
+    const variantsResult = await this.database.query<SellerVariantRow>(
+      `SELECT variant.id, variant.label, variant.is_active AS "isActive",
+              variant.price_override::text AS "priceOverride", variant.currency_code AS "currencyCode",
+              stock.on_hand_quantity AS "stockQuantity", stock.reserved_quantity AS "stockReservedQuantity"
+       FROM listing_variants variant
+       LEFT JOIN inventory_balances stock
+         ON stock.listing_id = variant.listing_id AND stock.variant_id = variant.id
+        AND stock.stock_owner_seller_profile_id = $2
+       WHERE variant.listing_id = $1
+       ORDER BY variant.created_at, variant.id`,
+      [listingId, listing.sellerProfileId],
+    );
+
+    return {
+      listing: { id: listing.id, title: listing.title, status: listing.status, currencyCode: listing.currencyCode, price: listing.price },
+      variants: variantsResult.rows,
+    };
+  }
+
+  async createVariant(userId: string, listingId: string, dto: CreateSellerVariantDto) {
+    this.assertVariantPrice(dto.priceOverride, dto.currencyCode);
+    await this.database.transaction(async (client) => {
+      const listing = await this.lockOwnedListing(client, userId, listingId);
+      if (!listing) throw new NotFoundException('Annonce introuvable.');
+      if (listing.listingType !== 'product') throw new BadRequestException('Les variantes concernent uniquement les biens.');
+      this.assertVariantContentEditable(listing.status);
+
+      const countResult = await client.query<{ count: number }>(
+        'SELECT count(*)::integer AS count FROM listing_variants WHERE listing_id = $1 AND is_active',
+        [listingId],
+      );
+      if ((countResult.rows[0]?.count ?? 0) >= 50) {
+        throw new BadRequestException('Une annonce peut contenir au maximum 50 variantes actives.');
+      }
+      await this.assertVariantLabelAvailable(client, listingId, dto.label);
+
+      const inserted = await client.query<{ id: string }>(
+        `INSERT INTO listing_variants (listing_id, label, price_override, currency_code)
+         VALUES ($1, $2, $3::numeric, $4) RETURNING id`,
+        [listingId, dto.label, dto.priceOverride ?? null, dto.currencyCode ?? null],
+      );
+      const variant = inserted.rows[0];
+      if (!variant) throw new Error('La variante n’a pas pu être créée.');
+
+      const balance = await client.query<{ id: string }>(
+        `INSERT INTO inventory_balances (
+           listing_id, variant_id, stock_owner_seller_profile_id, on_hand_quantity, reserved_quantity
+         ) VALUES ($1, $2, $3, $4, 0) RETURNING id`,
+        [listingId, variant.id, listing.sellerProfileId, dto.quantity],
+      );
+      const inventory = balance.rows[0];
+      if (!inventory) throw new Error('Le stock initial de la variante n’a pas pu être créé.');
+      if (dto.quantity > 0) {
+        await client.query(
+          `INSERT INTO stock_movements (inventory_balance_id, movement_type, quantity_delta, note, actor_user_id)
+           VALUES ($1, 'received', $2, $3, $4)`,
+          [inventory.id, dto.quantity, `Stock initial de la variante « ${dto.label} ».`, userId],
+        );
+      }
+      if (listing.status !== 'draft') {
+        await client.query("UPDATE listings SET status = 'draft', updated_at = now() WHERE id = $1", [listingId]);
+      }
+    });
+    return this.getVariants(userId, listingId);
   }
 
   async transitionListing(userId: string, listingId: string, action: ListingAction) {
@@ -608,6 +750,239 @@ export class SellerService {
     });
 
     return this.getOwnedListing(userId, listingId);
+  }
+
+  async updateStock(userId: string, listingId: string, dto: UpdateSellerStockDto) {
+    return this.database.transaction(async (client) => {
+      const listing = await this.lockOwnedListing(client, userId, listingId);
+      if (!listing) throw new NotFoundException('Annonce introuvable.');
+      if (listing.listingType !== 'product') {
+        throw new BadRequestException('Le stock concerne uniquement les biens.');
+      }
+      return this.setInventoryQuantity(client, userId, listing, null, dto.quantity);
+    });
+  }
+
+  async updateVariant(userId: string, listingId: string, variantId: string, dto: UpdateSellerVariantDto) {
+    if (!Object.values(dto).some((value) => value !== undefined)) {
+      throw new BadRequestException('Fournissez au moins un champ à modifier.');
+    }
+
+    await this.database.transaction(async (client) => {
+      const listing = await this.lockOwnedListing(client, userId, listingId);
+      if (!listing) throw new NotFoundException('Annonce introuvable.');
+      if (listing.listingType !== 'product') throw new BadRequestException('Les variantes concernent uniquement les biens.');
+      this.assertVariantContentEditable(listing.status);
+
+      const currentResult = await client.query<{
+        id: string;
+        label: string;
+        priceOverride: string | null;
+        currencyCode: 'CDF' | 'USD' | null;
+      }>(
+        `SELECT id, label, price_override::text AS "priceOverride", currency_code AS "currencyCode"
+         FROM listing_variants
+         WHERE id = $1 AND listing_id = $2 AND is_active
+         FOR UPDATE`,
+        [variantId, listingId],
+      );
+      const current = currentResult.rows[0];
+      if (!current) throw new NotFoundException('Variante introuvable.');
+
+      const label = dto.label?.trim() ?? current.label;
+      await this.assertVariantLabelAvailable(client, listingId, label, variantId);
+      const priceOverride = dto.priceOverride === undefined ? current.priceOverride : dto.priceOverride;
+      const currencyCode = dto.currencyCode === undefined ? current.currencyCode : dto.currencyCode;
+      this.assertVariantPrice(priceOverride, currencyCode);
+
+      await client.query(
+        `UPDATE listing_variants
+         SET label = $3, price_override = $4::numeric, currency_code = $5
+         WHERE id = $1 AND listing_id = $2`,
+        [variantId, listingId, label, priceOverride, currencyCode],
+      );
+      if (listing.status !== 'draft') {
+        await client.query("UPDATE listings SET status = 'draft', updated_at = now() WHERE id = $1", [listingId]);
+      }
+    });
+    return this.getVariants(userId, listingId);
+  }
+
+  async deactivateVariant(userId: string, listingId: string, variantId: string) {
+    await this.database.transaction(async (client) => {
+      const listing = await this.lockOwnedListing(client, userId, listingId);
+      if (!listing) throw new NotFoundException('Annonce introuvable.');
+      if (listing.listingType !== 'product') throw new BadRequestException('Les variantes concernent uniquement les biens.');
+      this.assertVariantContentEditable(listing.status);
+
+      const variant = await client.query<{ id: string }>(
+        `SELECT id FROM listing_variants
+         WHERE id = $1 AND listing_id = $2 AND is_active
+         FOR UPDATE`,
+        [variantId, listingId],
+      );
+      if (!variant.rows[0]) throw new NotFoundException('Variante introuvable.');
+
+      const balance = await client.query<{ reservedQuantity: number }>(
+        `SELECT reserved_quantity AS "reservedQuantity" FROM inventory_balances
+         WHERE listing_id = $1 AND variant_id = $2 AND stock_owner_seller_profile_id = $3
+         FOR UPDATE`,
+        [listingId, variantId, listing.sellerProfileId],
+      );
+      if ((balance.rows[0]?.reservedQuantity ?? 0) > 0) {
+        throw new BadRequestException('Cette variante ne peut pas être retirée tant que des unités sont réservées.');
+      }
+
+      await client.query('UPDATE listing_variants SET is_active = false WHERE id = $1', [variantId]);
+      if (listing.status !== 'draft') {
+        await client.query("UPDATE listings SET status = 'draft', updated_at = now() WHERE id = $1", [listingId]);
+      }
+    });
+  }
+
+  async updateVariantStock(userId: string, listingId: string, variantId: string, dto: UpdateSellerStockDto) {
+    return this.database.transaction(async (client) => {
+      const listing = await this.lockOwnedListing(client, userId, listingId);
+      if (!listing) throw new NotFoundException('Annonce introuvable.');
+      if (listing.listingType !== 'product') throw new BadRequestException('Le stock concerne uniquement les biens.');
+
+      const variant = await client.query<{ id: string }>(
+        `SELECT id FROM listing_variants
+         WHERE id = $1 AND listing_id = $2 AND is_active
+         FOR UPDATE`,
+        [variantId, listingId],
+      );
+      if (!variant.rows[0]) throw new NotFoundException('Variante introuvable.');
+
+      return this.setInventoryQuantity(client, userId, listing, variantId, dto.quantity);
+    });
+  }
+
+  private async lockOwnedListing(client: PoolClient, userId: string, listingId: string): Promise<OwnedListingRow | null> {
+    const result = await client.query<OwnedListingRow>(
+      `SELECT l.id, l.seller_profile_id AS "sellerProfileId", l.listing_type AS "listingType",
+              l.status, l.currency_code AS "currencyCode"
+       FROM listings l
+       JOIN seller_profiles s ON s.id = l.seller_profile_id
+       WHERE l.id = $1 AND s.owner_user_id = $2 AND s.seller_type = 'merchant'
+       LIMIT 1 FOR UPDATE OF l`,
+      [listingId, userId],
+    );
+    return result.rows[0] ?? null;
+  }
+
+  private assertVariantContentEditable(status: string) {
+    if (!['draft', 'rejected', 'paused'].includes(status)) {
+      throw new BadRequestException('Retirez l’annonce de la révision ou mettez-la en pause avant de modifier ses variantes.');
+    }
+  }
+
+  private assertVariantPrice(
+    priceOverride: string | null | undefined,
+    currencyCode: 'CDF' | 'USD' | null | undefined,
+  ) {
+    const hasPrice = typeof priceOverride === 'string';
+    const hasCurrency = currencyCode !== undefined && currencyCode !== null;
+    if (hasPrice !== hasCurrency) {
+      throw new BadRequestException('Le prix spécifique et sa devise doivent être fournis ensemble.');
+    }
+    if (hasPrice && currencyCode && !isValidPrice(priceOverride, currencyCode)) {
+      throw new BadRequestException(currencyCode === 'CDF'
+        ? 'Le prix de la variante en CDF doit être positif et sans fraction.'
+        : 'Le prix de la variante en USD doit être positif et ne pas dépasser deux décimales.');
+    }
+  }
+
+  private async assertVariantLabelAvailable(
+    client: PoolClient,
+    listingId: string,
+    label: string,
+    excludeVariantId?: string,
+  ) {
+    const result = excludeVariantId
+      ? await client.query<{ id: string }>(
+        `SELECT id FROM listing_variants
+         WHERE listing_id = $1 AND is_active AND lower(label) = lower($2) AND id <> $3
+         LIMIT 1`,
+        [listingId, label, excludeVariantId],
+      )
+      : await client.query<{ id: string }>(
+        `SELECT id FROM listing_variants
+         WHERE listing_id = $1 AND is_active AND lower(label) = lower($2)
+         LIMIT 1`,
+        [listingId, label],
+      );
+    if (result.rows[0]) throw new ConflictException('Une variante active porte déjà ce nom.');
+  }
+
+  private async setInventoryQuantity(
+    client: PoolClient,
+    userId: string,
+    listing: OwnedListingRow,
+    variantId: string | null,
+    quantity: number,
+  ) {
+    if (!variantId) {
+      const activeVariants = await client.query<{ exists: boolean }>(
+        'SELECT EXISTS(SELECT 1 FROM listing_variants WHERE listing_id = $1 AND is_active) AS exists',
+        [listing.id],
+      );
+      if (activeVariants.rows[0]?.exists) {
+        throw new BadRequestException('Choisissez une variante pour modifier le stock de ce bien.');
+      }
+    }
+
+    await client.query(
+      `INSERT INTO inventory_balances (
+         listing_id, variant_id, stock_owner_seller_profile_id, on_hand_quantity, reserved_quantity
+       ) VALUES ($1, $2, $3, 0, 0)
+       ON CONFLICT (listing_id, variant_id, stock_owner_seller_profile_id) DO NOTHING`,
+      [listing.id, variantId, listing.sellerProfileId],
+    );
+    const balanceResult = await client.query<{
+      id: string;
+      onHandQuantity: number;
+      reservedQuantity: number;
+    }>(
+      `SELECT id, on_hand_quantity AS "onHandQuantity", reserved_quantity AS "reservedQuantity"
+       FROM inventory_balances
+       WHERE listing_id = $1 AND variant_id IS NOT DISTINCT FROM $2 AND stock_owner_seller_profile_id = $3
+       FOR UPDATE`,
+      [listing.id, variantId, listing.sellerProfileId],
+    );
+    const balance = balanceResult.rows[0];
+    if (!balance) throw new Error('Le solde du stock est introuvable après sa création.');
+    if (quantity < balance.reservedQuantity) {
+      throw new BadRequestException(
+        `La quantité ne peut pas être inférieure au stock réservé (${balance.reservedQuantity}).`,
+      );
+    }
+
+    const quantityDelta = quantity - balance.onHandQuantity;
+    if (quantityDelta !== 0) {
+      await client.query(
+        'UPDATE inventory_balances SET on_hand_quantity = $2, updated_at = now() WHERE id = $1',
+        [balance.id, quantity],
+      );
+      await client.query(
+        `INSERT INTO stock_movements (
+           inventory_balance_id, movement_type, quantity_delta, note, actor_user_id
+         ) VALUES ($1, $2, $3, $4, $5)`,
+        [
+          balance.id,
+          quantityDelta > 0 ? 'received' : 'adjustment',
+          quantityDelta,
+          variantId ? 'Mise à jour manuelle du stock d’une variante.' : 'Mise à jour manuelle du stock depuis l’espace vendeur.',
+          userId,
+        ],
+      );
+    }
+
+    return {
+      quantity,
+      reservedQuantity: balance.reservedQuantity,
+      availableQuantity: quantity - balance.reservedQuantity,
+    };
   }
 
   private async getOwnedListing(userId: string, listingId: string) {

@@ -25,8 +25,11 @@ import { SessionAuthGuard } from '../common/security/session-auth.guard.js';
 import {
   CreateSellerListingDto,
   CreateSellerProfileDto,
+  CreateSellerVariantDto,
   UpdateSellerProfileDto,
   UpdateSellerListingDto,
+  UpdateSellerStockDto,
+  UpdateSellerVariantDto,
 } from './seller.dto.js';
 import { SellerService } from './seller.service.js';
 import { ListingMediaService, MAX_LISTING_IMAGE_BYTES, type UploadedListingImage } from '../media/listing-media.service.js';
@@ -135,6 +138,68 @@ export class SellerController {
     @Body() dto: UpdateSellerListingDto,
   ) {
     return this.seller.updateListing(user.id, listingId, dto);
+  }
+
+  @Patch('listings/:listingId/stock')
+  @Header('Cache-Control', 'no-store')
+  updateListingStock(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+    @Body() dto: UpdateSellerStockDto,
+  ) {
+    return this.seller.updateStock(user.id, listingId, dto);
+  }
+
+  @Get('listings/:listingId/variants')
+  @Header('Cache-Control', 'no-store')
+  getListingVariants(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+  ) {
+    return this.seller.getVariants(user.id, listingId);
+  }
+
+  @Post('listings/:listingId/variants')
+  @Header('Cache-Control', 'no-store')
+  createListingVariant(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+    @Body() dto: CreateSellerVariantDto,
+  ) {
+    return this.seller.createVariant(user.id, listingId, dto);
+  }
+
+  @Patch('listings/:listingId/variants/:variantId')
+  @Header('Cache-Control', 'no-store')
+  updateListingVariant(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+    @Param('variantId', new ParseUUIDPipe()) variantId: string,
+    @Body() dto: UpdateSellerVariantDto,
+  ) {
+    return this.seller.updateVariant(user.id, listingId, variantId, dto);
+  }
+
+  @Delete('listings/:listingId/variants/:variantId')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  async deactivateListingVariant(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+    @Param('variantId', new ParseUUIDPipe()) variantId: string,
+  ) {
+    await this.seller.deactivateVariant(user.id, listingId, variantId);
+  }
+
+  @Patch('listings/:listingId/variants/:variantId/stock')
+  @Header('Cache-Control', 'no-store')
+  updateVariantStock(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('listingId', new ParseUUIDPipe()) listingId: string,
+    @Param('variantId', new ParseUUIDPipe()) variantId: string,
+    @Body() dto: UpdateSellerStockDto,
+  ) {
+    return this.seller.updateVariantStock(user.id, listingId, variantId, dto);
   }
 
   @Post('listings/:listingId/submit')

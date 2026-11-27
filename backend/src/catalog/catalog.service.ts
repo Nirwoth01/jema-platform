@@ -9,6 +9,22 @@ type CatalogCategoryRow = {
   kind: 'product' | 'service' | 'both';
 };
 
+type CatalogSellerRow = {
+  slug: string;
+  displayName: string;
+  listingCount: number;
+};
+
+type CatalogSellerProfileRow = {
+  id: string;
+  slug: string;
+  displayName: string;
+  description: string | null;
+  locationName: string | null;
+  listingCount: number;
+  createdAt: Date;
+};
+
 type CatalogListingRow = {
   id: string;
   slug: string;
@@ -31,6 +47,11 @@ const sortOrders = {
   price_asc: 'l.base_price ASC, l.currency_code ASC, l.published_at DESC NULLS LAST, l.id DESC',
   price_desc: 'l.base_price DESC, l.currency_code ASC, l.published_at DESC NULLS LAST, l.id DESC',
 } as const;
+
+function decimalUnits(value: string): bigint {
+  const [whole = '0', fraction = ''] = value.split('.');
+  return BigInt(whole) * 10_000n + BigInt(fraction.padEnd(4, '0'));
+}
 
 @Injectable()
 export class CatalogService {
@@ -65,6 +86,56 @@ export class CatalogService {
     return result.rows;
   }
 
+  async sellers(): Promise<CatalogSellerRow[]> {
+    const result = await this.database.query<CatalogSellerRow>(
+      [
+        'SELECT s.slug, s.display_name AS "displayName", count(l.id)::integer AS "listingCount"',
+        'FROM seller_profiles s',
+        'JOIN listings l ON l.seller_profile_id = s.id AND l.status = \'published\'',
+        'JOIN categories c ON c.id = l.category_id AND c.is_active = true',
+        "WHERE s.profile_status = 'active' AND s.verification_status = 'verified'",
+        'GROUP BY s.id, s.slug, s.display_name',
+        'ORDER BY s.display_name, s.slug',
+      ].join('\n'),
+      [],
+    );
+
+    return result.rows;
+  }
+
+  async sellerDetails(slug: string, query: CatalogListingsQueryDto) {
+    if (slug.length < 3 || slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new NotFoundException('Vendeur introuvable.');
+    }
+    const sellerResult = await this.database.query<CatalogSellerProfileRow>(
+      `SELECT s.id, s.slug, s.display_name AS "displayName", s.description,
+              location.name AS "locationName", s.created_at AS "createdAt",
+              (SELECT count(*)::integer FROM listings public_listing
+               JOIN categories public_category ON public_category.id = public_listing.category_id
+               WHERE public_listing.seller_profile_id = s.id
+                 AND public_listing.status = 'published' AND public_category.is_active) AS "listingCount"
+       FROM seller_profiles s
+       LEFT JOIN locations location ON location.id = s.location_id
+       WHERE s.slug = $1 AND s.profile_status = 'active' AND s.verification_status = 'verified'
+         AND EXISTS (
+           SELECT 1 FROM listings public_listing
+           JOIN categories public_category ON public_category.id = public_listing.category_id
+           WHERE public_listing.seller_profile_id = s.id
+             AND public_listing.status = 'published' AND public_category.is_active
+         )
+       LIMIT 1`,
+      [slug],
+    );
+    const seller = sellerResult.rows[0];
+    if (!seller) throw new NotFoundException('Vendeur introuvable.');
+
+    const listings = await this.listings({ ...query, seller: slug });
+    return {
+      seller: { ...seller, createdAt: seller.createdAt.toISOString() },
+      ...listings,
+    };
+  }
+
   async listingDetails(slug: string, query: CatalogListingDetailQueryDto) {
     if (slug.length < 3 || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       throw new NotFoundException('Annonce introuvable.');
@@ -80,6 +151,7 @@ export class CatalogService {
       price: string;
       currency: 'CDF' | 'USD';
       negotiable: boolean;
+      available: boolean;
       conditionCode: 'new' | 'used' | 'refurbished' | null;
       serviceDurationMinutes: number | null;
       locationName: string | null;
@@ -94,6 +166,7 @@ export class CatalogService {
         attributes: Record<string, unknown>;
         priceOverride: string | null;
         currencyCode: 'CDF' | 'USD' | null;
+        available: boolean;
       }[];
       publishedAt: Date | null;
       media: { id: string; altText: string | null; sortOrder: number }[];
@@ -103,13 +176,22 @@ export class CatalogService {
         '       c.slug AS "categorySlug", COALESCE(category_translation.name, c.slug) AS "categoryName",',
         '       l.listing_type AS type, l.base_price::text AS price, l.currency_code AS currency,',
         '       l.price_negotiable AS negotiable, l.condition_code AS "conditionCode",',
+        `       COALESCE((SELECT stock.on_hand_quantity > stock.reserved_quantity
+                    FROM inventory_balances stock
+                    WHERE stock.listing_id = l.id AND stock.variant_id IS NULL
+                      AND stock.stock_owner_seller_profile_id = s.id), true) AS available,`,
         '       l.service_duration_minutes AS "serviceDurationMinutes", location.name AS "locationName",',
         '       s.display_name AS "sellerName", s.description AS "sellerDescription", s.slug AS "sellerSlug",',
         '       s.seller_type AS "sellerType",',
         '       l.sale_model AS "saleModel",',
         `       COALESCE((SELECT json_agg(json_build_object('id', variant.id, 'label', variant.label,
                     'attributes', variant.attributes, 'priceOverride', variant.price_override::text,
-                    'currencyCode', variant.currency_code) ORDER BY variant.created_at, variant.id)
+                    'currencyCode', variant.currency_code,
+                    'available', COALESCE((SELECT stock.on_hand_quantity > stock.reserved_quantity
+                      FROM inventory_balances stock
+                      WHERE stock.listing_id = l.id AND stock.variant_id = variant.id
+                        AND stock.stock_owner_seller_profile_id = s.id), true))
+                    ORDER BY variant.created_at, variant.id)
                   FROM listing_variants variant WHERE variant.listing_id = l.id AND variant.is_active), '[]'::json) AS variants,`,
         '       l.published_at AS "publishedAt",',
         `       COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order) ORDER BY lm.sort_order)
@@ -146,6 +228,9 @@ export class CatalogService {
     if ((query.minPrice !== undefined || query.maxPrice !== undefined) && !query.currency) {
       throw new BadRequestException('Choisissez une devise pour filtrer les prix.');
     }
+    if (query.minPrice && query.maxPrice && decimalUnits(query.minPrice) > decimalUnits(query.maxPrice)) {
+      throw new BadRequestException('Le prix minimum ne peut pas dépasser le prix maximum.');
+    }
 
     const language = query.language ?? 'fr';
     const page = query.page ?? 1;
@@ -169,7 +254,29 @@ export class CatalogService {
       );
     }
     if (query.category) addFilter((placeholder) => 'c.slug = ' + placeholder, query.category);
+    if (query.seller) addFilter((placeholder) => 's.slug = ' + placeholder, query.seller);
     if (query.type) addFilter((placeholder) => 'l.listing_type = ' + placeholder, query.type);
+    if (query.availableOnly) {
+      where.push("l.listing_type = 'product'");
+      where.push("l.sale_model IN ('marketplace', 'jema_owned')");
+      where.push(`EXISTS (
+        SELECT 1 FROM inventory_balances inventory
+        WHERE inventory.listing_id = l.id
+          AND inventory.stock_owner_seller_profile_id = s.id
+          AND inventory.on_hand_quantity > inventory.reserved_quantity
+          AND (
+            (inventory.variant_id IS NULL AND NOT EXISTS (
+              SELECT 1 FROM listing_variants active_variant
+              WHERE active_variant.listing_id = l.id AND active_variant.is_active
+            )) OR EXISTS (
+              SELECT 1 FROM listing_variants active_variant
+              WHERE active_variant.id = inventory.variant_id
+                AND active_variant.listing_id = l.id
+                AND active_variant.is_active
+            )
+          )
+      )`);
+    }
     if (query.location) addFilter((placeholder) => 'location.slug = ' + placeholder, query.location);
     if (query.currency) addFilter((placeholder) => 'l.currency_code = ' + placeholder, query.currency);
     if (query.minPrice) addFilter((placeholder) => 'l.base_price >= ' + placeholder + '::numeric', query.minPrice);

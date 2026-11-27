@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -35,6 +36,18 @@ export class CatalogListingsQueryDto {
   @IsString()
   @MaxLength(100)
   category?: string;
+
+  @IsOptional()
+  @Transform(trimString)
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  @MaxLength(100)
+  seller?: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => value === 'true' ? true : value === 'false' ? false : value)
+  @IsBoolean()
+  availableOnly?: boolean;
 
   @IsOptional()
   @IsIn(['product', 'service'])

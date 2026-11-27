@@ -66,11 +66,13 @@ Le catalogue est accessible sans compte :
 | Méthode | Route | Usage |
 | --- | --- | --- |
 | `GET` | `/api/v1/catalog/categories?language=fr&type=product` | Liste les catégories actives, avec traduction française ou anglaise. Le filtre `type` accepte `product` ou `service`. |
+| `GET` | `/api/v1/catalog/sellers` | Liste les vendeurs actifs et vérifiés qui ont au moins une annonce publique. |
+| `GET` | `/api/v1/catalog/sellers/:slug` | Présente une boutique publique et ses annonces, avec pagination. |
 | `GET` | `/api/v1/catalog/listings` | Liste les annonces publiées par des vendeurs actifs et vérifiés, avec filtres et pagination. |
 | `GET` | `/api/v1/catalog/listings/:slug` | Retourne le détail d’une annonce publiée par un vendeur actif et vérifié. |
 | `GET` | `/api/v1/media/:assetId` | Sert une photo uniquement si elle appartient à une annonce publiée d’un vendeur actif et vérifié. |
 
-Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `currency` (`CDF` ou `USD`), `minPrice`, `maxPrice`, `sort` (`recent`, `price_asc`, `price_desc`), `page`, `limit` (1 à 48) et `language` (`fr` ou `en`). Les bornes de prix exigent une devise et les montants sont retournés sous forme de chaînes décimales exactes.
+Paramètres des annonces : `q`, `category` (slug), `seller` (slug), `availableOnly=true` (biens ayant une quantité en stock non réservée), `type`, `location` (slug), `currency` (`CDF` ou `USD`), `minPrice`, `maxPrice`, `sort` (`recent`, `price_asc`, `price_desc`), `page`, `limit` (1 à 48) et `language` (`fr` ou `en`). Les bornes de prix exigent une devise et les montants sont retournés sous forme de chaînes décimales exactes.
 
 Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un vendeur non vérifié ne sont pas visibles dans ce parcours public.
 
@@ -85,9 +87,20 @@ Le panier est réservé aux comptes connectés. Il accepte les biens publiés de
 | `PATCH` | `/api/v1/cart/items/:itemId` | Modifie la quantité d’un article du panier. |
 | `DELETE` | `/api/v1/cart/items/:itemId` | Retire un article du panier. |
 
+## Carnet d’adresses
+
+Chaque compte peut enregistrer jusqu’à 20 adresses privées, désigner une adresse par défaut, modifier ou supprimer ses coordonnées. À la suppression de l’adresse par défaut, l’adresse restante la plus ancienne devient la nouvelle adresse par défaut. Les écritures exigent une session et la protection CSRF; une adresse ne peut être lue ou modifiée que par son propriétaire.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/users/me/addresses` | Liste les adresses du compte, avec l’adresse par défaut en premier. |
+| `POST` | `/api/v1/users/me/addresses` | Ajoute une adresse avec son destinataire, son téléphone au format international et ses détails de localisation. La première adresse devient celle par défaut. |
+| `PATCH` | `/api/v1/users/me/addresses/:addressId` | Modifie une adresse ou la désigne comme adresse par défaut. |
+| `DELETE` | `/api/v1/users/me/addresses/:addressId` | Supprime une adresse appartenant au compte courant. |
+
 ## Messagerie directe
 
-La messagerie exige une session et la protection CSRF pour ses écritures. Un acheteur peut initier un échange depuis une annonce publiée; les participants peuvent ensuite consulter l’historique et envoyer du texte. Les conversations directes sont limitées aux deux utilisateurs concernés, et les comptes qui se sont bloqués mutuellement ne peuvent pas échanger. Une limite de 20 messages par minute et par expéditeur est appliquée. Les pièces jointes, notifications SMS/e-mail, conversations de commande et outils de signalement viendront dans des étapes ultérieures.
+La messagerie exige une session et la protection CSRF pour ses écritures. Un acheteur peut initier un échange depuis une annonce publiée; les participants peuvent ensuite consulter l’historique et envoyer du texte. Les conversations directes sont limitées aux deux utilisateurs concernés, et les comptes qui se sont bloqués mutuellement ne peuvent pas échanger. Une limite de 20 messages par minute et par expéditeur est appliquée. Chaque nouveau message crée une notification dans l’application pour son destinataire, dans la même transaction. Les pièces jointes, notifications SMS/e-mail, conversations de commande et outils de signalement viendront dans des étapes ultérieures.
 
 | Méthode | Route | Usage |
 | --- | --- | --- |
@@ -96,6 +109,20 @@ La messagerie exige une session et la protection CSRF pour ses écritures. Un ac
 | `GET` | `/api/v1/messaging/conversations/:conversationId` | Marque la conversation comme lue et retourne ses 100 derniers messages. |
 | `POST` | `/api/v1/messaging/conversations/:conversationId/messages` | Envoie un message texte de 1 à 4 000 caractères. |
 
+## Notifications dans l’application
+
+Toutes les routes nécessitent une session active; les écritures sont protégées par CSRF. Les notifications sont créées pour les nouveaux messages et les décisions de révision d’un vendeur ou d’une annonce. Une préférence `in_app` désactivée pour un type donné empêche sa création.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/notifications` | Retourne les 100 notifications récentes et le nombre de notifications non lues. |
+| `GET` | `/api/v1/notifications/preferences` | Retourne les préférences d’alertes dans l’application pour les messages, vendeurs et annonces. |
+| `PATCH` | `/api/v1/notifications/preferences` | Enregistre `{ "notificationType": "new_message", "isEnabled": false }` pour un type pris en charge. |
+| `PATCH` | `/api/v1/notifications/:notificationId/read` | Marque une notification appartenant à l’utilisateur comme lue. |
+| `POST` | `/api/v1/notifications/read-all` | Marque comme lues les notifications non lues de l’utilisateur courant. |
+
+L’interface vendeur affiche une cloche avec compteur et un centre de notifications. Les canaux e-mail, SMS et push restent à intégrer.
+
 ## Espace vendeur
 
 Les routes vendeur exigent une session active et la protection CSRF. Chaque opération vérifie que l’espace vendeur ou l’annonce appartient à l’utilisateur courant.
@@ -103,6 +130,12 @@ Les routes vendeur exigent une session active et la protection CSRF. Chaque opé
 | Méthode | Route | Usage |
 | --- | --- | --- |
 | `GET` | `/api/v1/seller/me` | Retourne l’espace vendeur, ses annonces récentes et les compteurs d’état. |
+| `PATCH` | `/api/v1/seller/listings/:listingId/stock` | Avec `{ "quantity": 12 }`, définit le stock total d’un bien sans variantes (0 à 1 000 000), bloque toute baisse sous la quantité réservée et journalise les ajustements. |
+| `GET` | `/api/v1/seller/listings/:listingId/variants` | Retourne les variantes actives et retirées, leurs prix et leurs quantités suivies. |
+| `POST` | `/api/v1/seller/listings/:listingId/variants` | Crée une variante avec son libellé, son stock initial et un prix facultatif. Le contenu repasse en brouillon pour révision. |
+| `PATCH` | `/api/v1/seller/listings/:listingId/variants/:variantId` | Modifie le libellé ou le prix d’une variante lorsque l’annonce est en brouillon, refusée ou en pause. |
+| `PATCH` | `/api/v1/seller/listings/:listingId/variants/:variantId/stock` | Définit le stock d’une variante et journalise chaque ajustement. |
+| `DELETE` | `/api/v1/seller/listings/:listingId/variants/:variantId` | Retire une variante sans effacer son historique; l’annonce repasse en brouillon. |
 | `POST` | `/api/v1/seller/me` | Crée un espace vendeur et soumet sa vérification à Jema. |
 | `PATCH` | `/api/v1/seller/me` | Corrige un espace vendeur refusé ou expiré. |
 | `POST` | `/api/v1/seller/listings` | Crée un brouillon ou soumet une annonce (`submitForReview: true`). |
@@ -154,6 +187,7 @@ La vérification actuelle repose sur les coordonnées déjà vérifiées du comp
 - `src/cart` : panier acheteur, quantités et contrôles de devise et de stock.
 - `src/media` : stockage local, gestion des photos d’annonce et diffusion des images publiées.
 - `src/messaging` : conversations directes entre acheteurs et vendeurs.
+- `src/notifications` : notifications dans l’application et état de lecture.
 - `src/seller` : espace vendeur, gestion des annonces et file de révision protégée.
 - `src/common/security` : cookies, contrôle CSRF et garde de session.
 - `src/health` : disponibilité HTTP et base de données.

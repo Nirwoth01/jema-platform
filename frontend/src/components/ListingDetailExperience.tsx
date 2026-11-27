@@ -18,6 +18,7 @@ type ListingDetail = {
   price: string;
   currency: 'CDF' | 'USD';
   negotiable: boolean;
+  available: boolean;
   conditionCode: 'new' | 'used' | 'refurbished' | null;
   serviceDurationMinutes: number | null;
   locationName: string | null;
@@ -26,7 +27,7 @@ type ListingDetail = {
   sellerSlug: string;
   sellerType: 'merchant' | 'platform';
   saleModel: 'marketplace' | 'consignment' | 'jema_owned';
-  variants: { id: string; label: string; attributes: Record<string, unknown>; priceOverride: string | null; currencyCode: 'CDF' | 'USD' | null }[];
+  variants: { id: string; label: string; attributes: Record<string, unknown>; priceOverride: string | null; currencyCode: 'CDF' | 'USD' | null; available: boolean }[];
   publishedAt: string | null;
   media: { id: string; altText: string | null; sortOrder: number }[];
 };
@@ -157,16 +158,18 @@ export function ListingDetailExperience({ slug }: Props) {
               </div>
               <section className="listing-detail-seller">
                 <div className="listing-seller-avatar">{listing.sellerName.slice(0, 1).toUpperCase()}</div>
-                <div><span>PROPOSÉ PAR</span><strong>{listing.sellerName}</strong>{listing.sellerDescription && <p>{listing.sellerDescription}</p>}</div>
+                <div><span>PROPOSÉ PAR</span><Link className="listing-seller-name-link" href={`/vendeur/${listing.sellerSlug}`}>{listing.sellerName}</Link>{listing.sellerDescription && <p>{listing.sellerDescription}</p>}</div>
                 <span className="listing-seller-verified"><Icon name="check" /> Vérifié</span>
               </section>
               {listing.type === 'product' && ['marketplace', 'jema_owned'].includes(listing.saleModel) && <section className="listing-cart-box">
                 <div><span>ACHAT</span><h2>Ajouter ce bien au panier</h2><p>Le vendeur confirme la disponibilité avant la commande.</p></div>
-                {listing.variants?.length > 0 && <label className="seller-field"><span>Variante</span><select value={selectedVariantId} onChange={(event) => { setSelectedVariantId(event.target.value); setCartError(''); setCartAdded(false); }} required><option value="">Choisir une variante</option>{listing.variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.label}{variant.priceOverride ? ` · ${formatPrice(variant.priceOverride, variant.currencyCode ?? listing.currency)}` : ''}</option>)}</select></label>}
+                {listing.variants?.length > 0 && <label className="seller-field"><span>Variante</span><select value={selectedVariantId} onChange={(event) => { setSelectedVariantId(event.target.value); setCartError(''); setCartAdded(false); }} required><option value="">Choisir une variante</option>{listing.variants.map((variant) => <option key={variant.id} value={variant.id} disabled={!variant.available}>{variant.label}{variant.priceOverride ? ` · ${formatPrice(variant.priceOverride, variant.currencyCode ?? listing.currency)}` : ''}{!variant.available ? ' · Épuisée' : ''}</option>)}</select></label>}
+                {listing.variants?.length > 0 && listing.variants.every((variant) => !variant.available) && <small className="listing-contact-error" role="status">Toutes les variantes sont momentanément épuisées.</small>}
+                {!listing.variants?.length && !listing.available && <small className="listing-contact-error" role="status">Ce bien est momentanément épuisé.</small>}
                 {cartError && <small className="listing-contact-error" role="alert">{cartError}</small>}
                 {cartLoginRequired && <small className="listing-contact-login">Connectez-vous pour ajouter cet article. <Link href="/connexion">Se connecter</Link></small>}
                 {cartAdded && <small className="listing-cart-success" role="status">Ajouté au panier. <Link href="/panier">Voir mon panier</Link></small>}
-                <button className="button button-primary" type="button" onClick={() => void addToCart()} disabled={cartBusy || (Boolean(listing.variants?.length) && !selectedVariantId)}>{cartBusy ? 'Ajout…' : 'Ajouter au panier'} <Icon name="arrow-up-right" /></button>
+                <button className="button button-primary" type="button" onClick={() => void addToCart()} disabled={cartBusy || (Boolean(listing.variants?.length) && !selectedVariantId) || (!listing.variants?.length && !listing.available)}>{cartBusy ? 'Ajout…' : 'Ajouter au panier'} <Icon name="arrow-up-right" /></button>
               </section>}
               {listing.sellerType === 'merchant' && <section className="listing-contact-box">
                 <div><span>UNE QUESTION ?</span><h2>Écrivez à {listing.sellerName}.</h2><p>Votre message ouvrira une conversation privée au sujet de cette annonce.</p></div>

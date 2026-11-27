@@ -121,6 +121,7 @@ export function SellerListingForm({ listingId }: Props) {
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const submitForReview = Boolean(listingId) && submitter?.value === 'review';
+    const manageVariantsAfterSave = Boolean(listingId) && submitter?.value === 'variants';
     setSaving(true);
     setError('');
     const payload = {
@@ -140,6 +141,10 @@ export function SellerListingForm({ listingId }: Props) {
     try {
       if (listingId) {
         await apiRequest(`/seller/listings/${listingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+        if (manageVariantsAfterSave) {
+          router.push(`/mon-espace/annonces/${listingId}/variantes`);
+          return;
+        }
         if (submitForReview) {
           await apiRequest(`/seller/listings/${listingId}/submit`, { method: 'POST', body: JSON.stringify({}) });
         }
@@ -247,6 +252,7 @@ export function SellerListingForm({ listingId }: Props) {
             ) : (
               <label className="seller-field"><span>Durée indicative <small>Facultatif</small></span><div className="seller-duration-input"><input type="number" value={serviceDurationMinutes} onChange={(event) => setServiceDurationMinutes(event.target.value)} min="15" max="1440" step="15" placeholder="60" /><span>minutes</span></div></label>
             )}
+            {editing && listingType === 'product' && <button className="seller-variant-manager-link" type="submit" value="variants" disabled={saving || mediaBusy}><Icon name="bag" /><span><strong>Stock et variantes</strong><small>Enregistrez ce brouillon puis gérez les options et quantités de ce bien.</small></span><Icon name="arrow-up-right" /></button>}
             <label className="seller-checkbox"><input type="checkbox" checked={priceNegotiable} onChange={(event) => setPriceNegotiable(event.target.checked)} /><span>Le prix peut être négocié</span></label>
             {editing && <section className="seller-media-section" aria-labelledby="seller-media-title">
               <div className="seller-media-heading"><div><span className="seller-form-step">02 · VISUELS</span><h2 id="seller-media-title">Photos de l’annonce</h2><p>Ajoutez jusqu’à cinq images JPEG, PNG ou WebP de 5 Mo maximum chacune.</p></div><span className="seller-media-count">{media.length}/5</span></div>

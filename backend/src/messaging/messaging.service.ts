@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 type ConversationSummaryRow = {
   id: string;
@@ -28,7 +29,10 @@ type MessageRow = {
 
 @Injectable()
 export class MessagingService {
-  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async listConversations(userId: string) {
     const result = await this.database.query<ConversationSummaryRow>(
@@ -165,6 +169,12 @@ export class MessagingService {
       );
       const message = sent.rows[0];
       if (!message) throw new Error('Le message n’a pas été enregistré.');
+      await this.notifications.createInTransaction(client, listing.sellerUserId, {
+        type: 'new_message',
+        title: 'Nouveau message',
+        body: `Un acheteur vous a écrit au sujet de « ${listing.title} ».`,
+        payload: { conversationId, listingId },
+      });
       return {
         conversationId,
         otherName: listing.sellerName,
@@ -203,6 +213,12 @@ export class MessagingService {
       );
       const message = sent.rows[0];
       if (!message) throw new Error('Le message n’a pas été enregistré.');
+      await this.notifications.createInTransaction(client, conversation.otherUserId, {
+        type: 'new_message',
+        title: 'Nouveau message',
+        body: 'Vous avez reçu un nouveau message dans votre messagerie Jema.',
+        payload: { conversationId },
+      });
       return { ...message, sentAt: message.sentAt.toISOString() };
     });
   }

@@ -160,3 +160,52 @@ export class ModerationDecisionDto {
   @MaxLength(1_000)
   reviewerNote?: string;
 }
+
+export class UpdateSellerStockDto {
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  quantity!: number;
+}
+
+export class CreateSellerVariantDto {
+  @Transform(trimString)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  label!: string;
+
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  quantity!: number;
+
+  @Transform(trimString)
+  @IsOptional()
+  @IsString()
+  @Matches(/^(?:0|[1-9]\d{0,14})(?:\.\d{1,4})?$/)
+  priceOverride?: string | null;
+
+  @IsOptional()
+  @IsIn(['CDF', 'USD'])
+  currencyCode?: 'CDF' | 'USD' | null;
+}
+
+export class UpdateSellerVariantDto {
+  @Transform(trimString)
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  label?: string;
+
+  @Transform(trimString)
+  @IsOptional()
+  @IsString()
+  @Matches(/^(?:0|[1-9]\d{0,14})(?:\.\d{1,4})?$/)
+  priceOverride?: string | null;
+
+  @IsOptional()
+  @IsIn(['CDF', 'USD'])
+  currencyCode?: 'CDF' | 'USD' | null;
+}

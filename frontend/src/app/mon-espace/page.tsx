@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ApiError, apiRequest, type JemaUser } from '@/lib/api';
 import { Brand } from '@/components/Brand';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Icon } from '@/components/Icon';
 
 type SellerProfile = {
@@ -32,6 +33,9 @@ type SellerListing = {
   conditionCode: 'new' | 'used' | 'refurbished' | null;
   moderationNote?: string | null;
   serviceDurationMinutes: number | null;
+  stockQuantity: number | null;
+  stockReservedQuantity: number | null;
+  hasActiveVariants: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -73,6 +77,9 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const [busyListingId, setBusyListingId] = useState('');
+  const [stockEditingId, setStockEditingId] = useState('');
+  const [stockInput, setStockInput] = useState('');
+  const [busyStockId, setBusyStockId] = useState('');
   const [error, setError] = useState('');
 
   const loadAccount = useCallback(async () => {
@@ -121,13 +128,44 @@ export default function AccountPage() {
     }
   }
 
+  async function saveStock(listing: SellerListing) {
+    const quantity = Number(stockInput);
+    if (!Number.isSafeInteger(quantity) || quantity < 0 || quantity > 1_000_000) {
+      setError('Saisissez une quantité entière comprise entre 0 et 1 000 000.');
+      return;
+    }
+
+    setBusyStockId(listing.id);
+    setError('');
+    try {
+      const updated = await apiRequest<{ quantity: number }>(`/seller/listings/${listing.id}/stock`, {
+        method: 'PATCH',
+        body: JSON.stringify({ quantity }),
+      });
+      setWorkspace((current) => current ? {
+        ...current,
+        listings: current.listings.map((item) => item.id === listing.id
+          ? { ...item, stockQuantity: updated.quantity }
+          : item),
+      } : current);
+      setStockEditingId('');
+      setStockInput('');
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    } finally {
+      setBusyStockId('');
+    }
+  }
+
   return (
     <main className="account-page">
       <header className="account-header">
         <div className="container account-header-inner">
           <Brand />
           <div className="account-header-actions">
+            <NotificationBell />
             <Link className="account-review-link" href="/panier">Panier</Link>
+            <Link className="account-review-link" href="/mon-espace/adresses">Adresses</Link>
             <Link className="account-review-link" href="/mon-espace/messages">Messages</Link>
             {user?.roles.some((role) => role === 'moderator' || role === 'administrator') && <Link className="account-review-link" href="/mon-espace/revision">File de révision <Icon name="arrow-up-right" /></Link>}
             <Link className="account-back" href="/"><Icon name="arrow" /> Retour à Jema</Link>
@@ -190,10 +228,63 @@ export default function AccountPage() {
                           <span>{listing.listingType === 'service' ? 'SERVICE' : 'BIEN'} · {listing.categorySlug.replaceAll('-', ' ')}</span>
                           <h3>{listing.title}</h3>
                           <p>{formatPrice(listing.price, listing.currencyCode)}{listing.priceNegotiable ? ' · Négociable' : ''}</p>
+                          {listing.listingType === 'product' && listing.hasActiveVariants && (
+                            <div className="seller-stock-variants">Stock par variante <small>Chaque option possède sa propre quantité.</small></div>
+                          )}
+                          {listing.listingType === 'product' && !listing.hasActiveVariants && (
+                            <div className="seller-stock-widget">
+                              {stockEditingId === listing.id ? (
+                                <form className="seller-stock-editor" onSubmit={(event) => {
+                                  event.preventDefault();
+                                  void saveStock(listing);
+                                }}>
+                                  <label>
+                                    <span>Quantité totale</span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      max="1000000"
+                                      step="1"
+                                      required
+                                      value={stockInput}
+                                      onChange={(event) => setStockInput(event.target.value)}
+                                      aria-label={`Quantité en stock pour ${listing.title}`}
+                                    />
+                                  </label>
+                                  <button className="seller-stock-save" type="submit" disabled={busyStockId === listing.id}>
+                                    {busyStockId === listing.id ? 'Enregistrement…' : 'Enregistrer'}
+                                  </button>
+                                  <button
+                                    className="seller-stock-cancel"
+                                    type="button"
+                                    onClick={() => { setStockEditingId(''); setStockInput(''); }}
+                                    disabled={busyStockId === listing.id}
+                                  >Annuler</button>
+                                  <small>Le stock réservé ne peut pas être retiré.</small>
+                                </form>
+                              ) : (
+                                <div className="seller-stock-summary">
+                                  <span>Stock <strong>{listing.stockQuantity === null
+                                    ? 'non renseigné'
+                                    : `${new Intl.NumberFormat('fr-CD').format(listing.stockQuantity)} unité(s)${listing.stockReservedQuantity ? ` · ${new Intl.NumberFormat('fr-CD').format(listing.stockReservedQuantity)} réservée(s)` : ''}`}</strong></span>
+                                  <button
+                                    className="seller-action-link"
+                                    type="button"
+                                    onClick={() => {
+                                      setError('');
+                                      setStockEditingId(listing.id);
+                                      setStockInput(listing.stockQuantity === null ? '' : String(listing.stockQuantity));
+                                    }}
+                                  >Gérer le stock</button>
+                                </div>
+                              )}
+                            </div>
+                          )}
                           {listing.status === 'rejected' && listing.moderationNote && <small className="seller-listing-rejection-note">Retour de Jema : {listing.moderationNote}</small>}
                         </div>
                         <div className="seller-listing-state"><span className={`seller-status seller-status-${listing.status}`}>{statusLabels[listing.status]}</span><small>Modifiée le {new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(listing.updatedAt))}</small></div>
                         <div className="seller-listing-actions">
+                          {listing.listingType === 'product' && <Link className="seller-action-link" href={`/mon-espace/annonces/${listing.id}/variantes`}>Stock & variantes</Link>}
                           {['draft', 'rejected', 'paused'].includes(listing.status) && <Link className="seller-action-link" href={`/mon-espace/annonces/${listing.id}`}>Modifier</Link>}
                           {['draft', 'rejected'].includes(listing.status) && <button type="button" onClick={() => void transitionListing(listing.id, 'submit')} disabled={busyListingId === listing.id}>Envoyer à Jema</button>}
                           {listing.status === 'pending_review' && <button type="button" onClick={() => void transitionListing(listing.id, 'withdraw')} disabled={busyListingId === listing.id}>Retirer</button>}

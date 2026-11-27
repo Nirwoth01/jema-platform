@@ -12,6 +12,18 @@ export class CatalogController {
     return this.catalog.categories(query);
   }
 
+  @Get('sellers')
+  @Header('Cache-Control', 'public, max-age=60')
+  sellers() {
+    return this.catalog.sellers();
+  }
+
+  @Get('sellers/:slug')
+  @Header('Cache-Control', 'public, max-age=60')
+  seller(@Param('slug') slug: string, @Query() query: CatalogListingsQueryDto) {
+    return this.catalog.sellerDetails(slug, query);
+  }
+
   @Get('listings')
   listings(@Query() query: CatalogListingsQueryDto) {
     return this.catalog.listings(query);
