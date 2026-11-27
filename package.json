@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/api"
+    "apps/api",
+    "apps/web"
   ],
   "engines": {
     "node": ">=22.0.0"
@@ -11,6 +12,9 @@
   "scripts": {
     "dev:api": "npm run start:dev --workspace @jema/api",
     "build:api": "npm run build --workspace @jema/api",
-    "start:api": "npm run start --workspace @jema/api"
+    "start:api": "npm run start --workspace @jema/api",
+    "dev:web": "npm run dev --workspace @jema/web",
+    "build:web": "npm run build --workspace @jema/web",
+    "start:web": "npm run start --workspace @jema/web"
   }
 }

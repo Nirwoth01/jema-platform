@@ -1,0 +1,2035 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Diagramme de classes UML Jema RDC</title><style>body{font:16px/1.55 Arial,sans-serif;color:#172033;margin:40px auto;max-width:1600px;padding:0 28px}h1{font-size:32px}h2{font-size:24px}.subtitle{color:#526176}nav a{display:inline-block;margin:4px 16px 4px 0;color:#164d80}.diagram{overflow:auto;border:1px solid #cbd5e1;border-radius:6px;padding:16px;background:white}.diagram svg{display:block;width:100%;height:auto;min-width:950px}.note{background:#f2f5f9;padding:16px}section{margin:45px 0}pre{white-space:pre-wrap;font-size:12px}button{padding:10px 18px;background:#174f80;color:white;border:0;border-radius:4px;cursor:pointer}@media print{body{margin:0;max-width:none;font-size:10pt;padding:0}nav,button,details{display:none}section{break-before:page}.diagram{overflow:visible;padding:0;border:0}.diagram svg{min-width:0;width:100%;max-height:78vh}.note{background:white;padding:4px}h2{font-size:18pt}@page{size:A3 landscape;margin:12mm}}</style><h1>Diagramme de classes UML — Jema RDC</h1><p class="subtitle">Modèle métier proposé • Architecture source version 0.5 du 6 novembre 2026</p><p>Les sept vues ci-dessous constituent un même modèle. Une classe marquée «référence» est définie dans une autre vue : elle ne représente pas une seconde classe. Les noms reprennent les entités de l’architecture en français. Les attributs, opérations, cardinalités et contraintes non détaillés dans le document sont des propositions de conception à valider.</p><p><b>Notation UML :</b> classe à compartiments ; − attribut privé ; + opération publique ; trait = association ; losange plein au propriétaire = composition ; 1 = exactement un ; 0..1 = facultatif ; 0..* = zéro à plusieurs ; 1..* = un à plusieurs. Aucune flèche de navigabilité n’est imposée. Les compositions concernent les objets du domaine et ne prescrivent pas une suppression comptable en cascade.</p><p><b>Types :</b> UUID, String, Boolean, Integer, Decimal, DateTime et JSON (type technique proposé). Les valeurs monétaires utilisent Decimal. CodeDevise = USD, CDF ; Operateur = MPESA, AIRTEL_MONEY, ORANGE_MONEY ; ModeleVente = MARKETPLACE_LIBRE, VENTE_CONFIEE, PRODUIT_JEMA, RECHERCHE_DEMANDE ; SensEcriture = DEBIT, CREDIT. Les autres statuts restent à préciser avant implémentation.</p><p><b>Périmètre :</b> diagramme de classes du domaine, sans contrôleurs NestJS ni composants Next.js. Taux commercial initial : 1 USD = 2 300 CDF, historisé puis figé sur les accords et commandes. Les encaissements et reversements conditionnels restent soumis aux validations décrites dans l’architecture.</p><button onclick="window.print()">Imprimer / Enregistrer en PDF</button> <button onclick="downloadSource()">Télécharger la source PlantUML</button><nav><a href="#v1">1. Comptes et vendeurs</a><a href="#v2">2. Catalogue et stocks</a><a href="#v3">3. Mandats et commandes</a><a href="#v4">4. Paiements et prix</a><a href="#v5">5. Recherche et négociation</a><a href="#v6">6. Échanges et modération</a><a href="#v7">7. Support et audit</a></nav><section id="v1"><h2>1. Comptes et vendeurs</h2><div class="diagram"><svg width="937pt" height="448pt"
+ viewBox="0.00 0.00 937.00 447.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 429.5)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-429.5 919,-429.5 919,18 -18,18"/>
+<!-- Utilisateur -->
+<g id="node1" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-290.5 1,-319.5 211,-319.5 211,-290.5 1,-290.5"/>
+<text text-anchor="start" x="64.5" y="-302.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="8" y="-272.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-257.3" font-family="DejaVu Sans" font-size="14.00">− nom: String</text>
+<text text-anchor="start" x="8" y="-242.3" font-family="DejaVu Sans" font-size="14.00">− email: String</text>
+<text text-anchor="start" x="8" y="-227.3" font-family="DejaVu Sans" font-size="14.00">− motDePasseHache: String</text>
+<text text-anchor="start" x="8" y="-212.3" font-family="DejaVu Sans" font-size="14.00">− langue: String</text>
+<text text-anchor="start" x="8" y="-183.3" font-family="DejaVu Sans" font-size="14.00">+ activer(): void</text>
+<polygon fill="none" stroke="black" points="0,-172 0,-321 212,-321 212,-172 0,-172"/>
+</g>
+<!-- AttributionRole -->
+<g id="node4" class="node">
+<title>AttributionRole</title>
+<polygon fill="#e5edf6" stroke="transparent" points="342,-141.5 342,-170.5 552,-170.5 552,-141.5 342,-141.5"/>
+<text text-anchor="start" x="386.5" y="-153.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">AttributionRole</text>
+<text text-anchor="start" x="349" y="-123.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="349" y="-108.3" font-family="DejaVu Sans" font-size="14.00">− dateAttribution: DateTime</text>
+<polygon fill="none" stroke="black" points="341,-97 341,-172 553,-172 553,-97 341,-97"/>
+</g>
+<!-- Utilisateur&#45;&#45;AttributionRole -->
+<g id="edge1" class="edge">
+<title>Utilisateur&#45;&#45;AttributionRole</title>
+<path fill="none" stroke="#475569" d="M224.05,-207.83C262.03,-195.28 303.91,-181.45 340.95,-169.21"/>
+<polygon fill="#475569" stroke="#475569" points="223.8,-207.91 219.36,-213.59 212.4,-211.68 216.85,-206 223.8,-207.91"/>
+<text text-anchor="middle" x="276.5" y="-200.5" font-family="DejaVu Sans" font-size="10.00">roles</text>
+<text text-anchor="middle" x="326.39" y="-180.42" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="226.96" y="-195.46" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- SessionUtilisateur -->
+<g id="node5" class="node">
+<title>SessionUtilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="359,-381.5 359,-410.5 535,-410.5 535,-381.5 359,-381.5"/>
+<text text-anchor="start" x="375.5" y="-393.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SessionUtilisateur</text>
+<text text-anchor="start" x="366" y="-363.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="366" y="-348.3" font-family="DejaVu Sans" font-size="14.00">− expiration: DateTime</text>
+<text text-anchor="start" x="366" y="-333.3" font-family="DejaVu Sans" font-size="14.00">− revoquee: Boolean</text>
+<polygon fill="none" stroke="black" points="358,-321.5 358,-411.5 536,-411.5 536,-321.5 358,-321.5"/>
+</g>
+<!-- Utilisateur&#45;&#45;SessionUtilisateur -->
+<g id="edge4" class="edge">
+<title>Utilisateur&#45;&#45;SessionUtilisateur</title>
+<path fill="none" stroke="#475569" d="M223.75,-287.83C267.68,-303.38 316.85,-320.78 357.76,-335.27"/>
+<polygon fill="#475569" stroke="#475569" points="223.72,-287.82 216.72,-289.58 212.4,-283.81 219.39,-282.04 223.72,-287.82"/>
+<text text-anchor="middle" x="276.5" y="-316.5" font-family="DejaVu Sans" font-size="10.00">sessions</text>
+<text text-anchor="middle" x="337.85" y="-334.68" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="232.31" y="-279.39" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ProfilVendeur -->
+<g id="node6" class="node">
+<title>ProfilVendeur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="350,-268.5 350,-297.5 545,-297.5 545,-268.5 350,-268.5"/>
+<text text-anchor="start" x="393.5" y="-280.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ProfilVendeur</text>
+<text text-anchor="start" x="357" y="-250.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="357" y="-235.3" font-family="DejaVu Sans" font-size="14.00">− nomCommercial: String</text>
+<text text-anchor="start" x="357" y="-220.3" font-family="DejaVu Sans" font-size="14.00">− type: TypeVendeur</text>
+<text text-anchor="start" x="357" y="-205.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="348.5,-194 348.5,-299 545.5,-299 545.5,-194 348.5,-194"/>
+</g>
+<!-- Utilisateur&#45;&#45;ProfilVendeur -->
+<g id="edge5" class="edge">
+<title>Utilisateur&#45;&#45;ProfilVendeur</title>
+<path fill="none" stroke="#475569" d="M212.4,-246.5C255.84,-246.5 305.87,-246.5 348.46,-246.5"/>
+<text text-anchor="middle" x="276.5" y="-249.5" font-family="DejaVu Sans" font-size="10.00">exploite</text>
+<text text-anchor="middle" x="330.33" y="-252.45" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="230.53" y="-235.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Role -->
+<g id="node2" class="node">
+<title>Role</title>
+<polygon fill="#e5edf6" stroke="transparent" points="50,-93.5 50,-122.5 163,-122.5 163,-93.5 50,-93.5"/>
+<text text-anchor="start" x="89" y="-105.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Role</text>
+<text text-anchor="start" x="57" y="-75.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="57" y="-60.3" font-family="DejaVu Sans" font-size="14.00">− nom: String</text>
+<polygon fill="none" stroke="black" points="48.5,-49 48.5,-124 163.5,-124 163.5,-49 48.5,-49"/>
+</g>
+<!-- Permission -->
+<g id="node3" class="node">
+<title>Permission</title>
+<polygon fill="#e5edf6" stroke="transparent" points="390,-44.5 390,-73.5 505,-73.5 505,-44.5 390,-44.5"/>
+<text text-anchor="start" x="404" y="-56.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Permission</text>
+<text text-anchor="start" x="397" y="-26.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="397" y="-11.3" font-family="DejaVu Sans" font-size="14.00">− code: String</text>
+<polygon fill="none" stroke="black" points="388.5,0 388.5,-75 505.5,-75 505.5,0 388.5,0"/>
+</g>
+<!-- Role&#45;&#45;Permission -->
+<g id="edge3" class="edge">
+<title>Role&#45;&#45;Permission</title>
+<path fill="none" stroke="#475569" d="M163.74,-78.3C226.04,-69.29 325.52,-54.91 388.22,-45.85"/>
+<text text-anchor="middle" x="276.5" y="-68.5" font-family="DejaVu Sans" font-size="10.00">autorise</text>
+<text text-anchor="middle" x="371.49" y="-54.31" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="180.47" y="-64.84" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+</g>
+<!-- Role&#45;&#45;AttributionRole -->
+<g id="edge2" class="edge">
+<title>Role&#45;&#45;AttributionRole</title>
+<path fill="none" stroke="#475569" d="M163.74,-94.53C211.9,-101.35 282.28,-111.32 340.72,-119.59"/>
+<text text-anchor="middle" x="276.5" y="-116.5" font-family="DejaVu Sans" font-size="10.00">attributions</text>
+<text text-anchor="middle" x="321.58" y="-122.92" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="182.87" y="-86.21" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DossierVerification -->
+<g id="node7" class="node">
+<title>DossierVerification</title>
+<polygon fill="#e5edf6" stroke="transparent" points="684,-321.5 684,-350.5 900,-350.5 900,-321.5 684,-321.5"/>
+<text text-anchor="start" x="717.5" y="-333.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DossierVerification</text>
+<text text-anchor="start" x="691" y="-303.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="691" y="-288.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="691" y="-273.3" font-family="DejaVu Sans" font-size="14.00">− dateSoumission: DateTime</text>
+<polygon fill="none" stroke="black" points="683,-261.5 683,-351.5 901,-351.5 901,-261.5 683,-261.5"/>
+</g>
+<!-- ProfilVendeur&#45;&#45;DossierVerification -->
+<g id="edge6" class="edge">
+<title>ProfilVendeur&#45;&#45;DossierVerification</title>
+<path fill="none" stroke="#475569" d="M545.83,-263.61C588.6,-271.09 638.92,-279.9 682.8,-287.57"/>
+<text text-anchor="middle" x="618" y="-282.5" font-family="DejaVu Sans" font-size="10.00">verification</text>
+<text text-anchor="middle" x="663.49" y="-290.28" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="565.14" y="-255.91" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DestinationReversement -->
+<g id="node8" class="node">
+<title>DestinationReversement</title>
+<polygon fill="#e5edf6" stroke="transparent" points="687,-208.5 687,-237.5 897,-237.5 897,-208.5 687,-208.5"/>
+<text text-anchor="start" x="694" y="-220.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DestinationReversement</text>
+<text text-anchor="start" x="694" y="-190.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="694" y="-175.3" font-family="DejaVu Sans" font-size="14.00">− operateur: Operateur</text>
+<text text-anchor="start" x="694" y="-160.3" font-family="DejaVu Sans" font-size="14.00">− numero: String</text>
+<text text-anchor="start" x="694" y="-145.3" font-family="DejaVu Sans" font-size="14.00">− verifiee: Boolean</text>
+<polygon fill="none" stroke="black" points="686,-134 686,-239 898,-239 898,-134 686,-134"/>
+</g>
+<!-- ProfilVendeur&#45;&#45;DestinationReversement -->
+<g id="edge7" class="edge">
+<title>ProfilVendeur&#45;&#45;DestinationReversement</title>
+<path fill="none" stroke="#475569" d="M545.83,-229.39C589.59,-221.73 641.25,-212.69 685.84,-204.9"/>
+<text text-anchor="middle" x="618" y="-223.5" font-family="DejaVu Sans" font-size="10.00">beneficiaire</text>
+<text text-anchor="middle" x="669.44" y="-213.84" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="562.23" y="-215.44" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+</g>
+</svg>
+</div><p class="note">Un utilisateur cumule plusieurs rôles. Le rôle acheteur ou vendeur ne justifie pas un héritage. TypeVendeur = PARTICULIER, ENTREPRISE, JEMA. Le profil Jema est une proposition permettant un traitement uniforme des sous-commandes.</p></section><section id="v2"><h2>2. Catalogue et stocks</h2><div class="diagram"><svg width="1142pt" height="656pt"
+ viewBox="0.00 0.00 1142.00 656.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 638)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-638 1124,-638 1124,18 -18,18"/>
+<!-- ProfilVendeur -->
+<g id="node1" class="node">
+<title>ProfilVendeur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-325.5 1,-354.5 123,-354.5 123,-325.5 1,-325.5"/>
+<text text-anchor="start" x="8" y="-337.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ProfilVendeur</text>
+<text text-anchor="start" x="8" y="-307.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-278.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="0,-267 0,-356 124,-356 124,-267 0,-267"/>
+</g>
+<!-- Annonce -->
+<g id="node3" class="node">
+<title>Annonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="228,-321.5 228,-350.5 408,-350.5 408,-321.5 228,-321.5"/>
+<text text-anchor="start" x="284" y="-333.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Annonce</text>
+<text text-anchor="start" x="235" y="-303.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="235" y="-288.3" font-family="DejaVu Sans" font-size="14.00">− titre: String</text>
+<text text-anchor="start" x="235" y="-273.3" font-family="DejaVu Sans" font-size="14.00">− modele: ModeleVente</text>
+<text text-anchor="start" x="235" y="-258.3" font-family="DejaVu Sans" font-size="14.00">− prix: Decimal</text>
+<text text-anchor="start" x="235" y="-243.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="235" y="-228.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="235" y="-199.3" font-family="DejaVu Sans" font-size="14.00">+ publier(): void</text>
+<polygon fill="none" stroke="black" points="227,-187.5 227,-351.5 409,-351.5 409,-187.5 227,-187.5"/>
+</g>
+<!-- ProfilVendeur&#45;&#45;Annonce -->
+<g id="edge2" class="edge">
+<title>ProfilVendeur&#45;&#45;Annonce</title>
+<path fill="none" stroke="#475569" d="M124.16,-301.39C154.84,-296.31 192.61,-290.07 226.56,-284.45"/>
+<text text-anchor="middle" x="175.5" y="-296.5" font-family="DejaVu Sans" font-size="10.00">publie</text>
+<text text-anchor="middle" x="210.06" y="-293.25" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="140.67" y="-287.59" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Categorie -->
+<g id="node2" class="node">
+<title>Categorie</title>
+<polygon fill="#e5edf6" stroke="transparent" points="6,-185.5 6,-214.5 119,-214.5 119,-185.5 6,-185.5"/>
+<text text-anchor="start" x="23.5" y="-197.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Categorie</text>
+<text text-anchor="start" x="13" y="-167.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="13" y="-152.3" font-family="DejaVu Sans" font-size="14.00">− nom: String</text>
+<polygon fill="none" stroke="black" points="4.5,-141 4.5,-216 119.5,-216 119.5,-141 4.5,-141"/>
+</g>
+<!-- Categorie&#45;&#45;Categorie -->
+<g id="edge1" class="edge">
+<title>Categorie&#45;&#45;Categorie</title>
+<path fill="none" stroke="#475569" d="M41.01,-216.27C41.22,-228.39 48.22,-238 62,-238 75.78,-238 82.78,-228.39 82.99,-216.27"/>
+<text text-anchor="middle" x="62" y="-241" font-family="DejaVu Sans" font-size="10.00">parent / enfants</text>
+<text text-anchor="middle" x="90.06" y="-232.48" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="50.8" y="-231.21" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Categorie&#45;&#45;Annonce -->
+<g id="edge3" class="edge">
+<title>Categorie&#45;&#45;Annonce</title>
+<path fill="none" stroke="#475569" d="M119.69,-198.81C151.12,-210.07 190.95,-224.34 226.58,-237.1"/>
+<text text-anchor="middle" x="175.5" y="-226.5" font-family="DejaVu Sans" font-size="10.00">classe</text>
+<text text-anchor="middle" x="206.66" y="-236.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="139.6" y="-194.47" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- TraductionAnnonce -->
+<g id="node4" class="node">
+<title>TraductionAnnonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="565.5,-291.5 565.5,-320.5 730.5,-320.5 730.5,-291.5 565.5,-291.5"/>
+<text text-anchor="start" x="572.5" y="-303.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">TraductionAnnonce</text>
+<text text-anchor="start" x="572.5" y="-273.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="572.5" y="-258.3" font-family="DejaVu Sans" font-size="14.00">− langue: String</text>
+<text text-anchor="start" x="572.5" y="-243.3" font-family="DejaVu Sans" font-size="14.00">− titre: String</text>
+<text text-anchor="start" x="572.5" y="-228.3" font-family="DejaVu Sans" font-size="14.00">− description: String</text>
+<polygon fill="none" stroke="black" points="564,-217 564,-322 731,-322 731,-217 564,-217"/>
+</g>
+<!-- Annonce&#45;&#45;TraductionAnnonce -->
+<g id="edge4" class="edge">
+<title>Annonce&#45;&#45;TraductionAnnonce</title>
+<path fill="none" stroke="#475569" d="M421.44,-269.5C467.24,-269.5 520.51,-269.5 563.73,-269.5"/>
+<polygon fill="#475569" stroke="#475569" points="421.36,-269.5 415.36,-273.5 409.36,-269.5 415.36,-265.5 421.36,-269.5"/>
+<text text-anchor="middle" x="472.5" y="-272.5" font-family="DejaVu Sans" font-size="10.00">traductions</text>
+<text text-anchor="middle" x="545.6" y="-275.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="427.48" y="-258.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- MediaAnnonce -->
+<g id="node5" class="node">
+<title>MediaAnnonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="575.5,-164.5 575.5,-193.5 719.5,-193.5 719.5,-164.5 575.5,-164.5"/>
+<text text-anchor="start" x="589.5" y="-176.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">MediaAnnonce</text>
+<text text-anchor="start" x="582.5" y="-146.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="582.5" y="-131.3" font-family="DejaVu Sans" font-size="14.00">− uriPrivee: String</text>
+<text text-anchor="start" x="582.5" y="-116.3" font-family="DejaVu Sans" font-size="14.00">− ordre: Integer</text>
+<polygon fill="none" stroke="black" points="574.5,-104.5 574.5,-194.5 720.5,-194.5 720.5,-104.5 574.5,-104.5"/>
+</g>
+<!-- Annonce&#45;&#45;MediaAnnonce -->
+<g id="edge5" class="edge">
+<title>Annonce&#45;&#45;MediaAnnonce</title>
+<path fill="none" stroke="#475569" d="M420.81,-232.2C470.56,-213.97 529.25,-192.46 574.31,-175.95"/>
+<polygon fill="#475569" stroke="#475569" points="420.63,-232.26 416.37,-238.08 409.36,-236.39 413.62,-230.57 420.63,-232.26"/>
+<text text-anchor="middle" x="472.5" y="-222.5" font-family="DejaVu Sans" font-size="10.00">medias</text>
+<text text-anchor="middle" x="560.2" y="-187.62" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="423.47" y="-219.72" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- VarianteAnnonce -->
+<g id="node6" class="node">
+<title>VarianteAnnonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="573.5,-418.5 573.5,-447.5 722.5,-447.5 722.5,-418.5 573.5,-418.5"/>
+<text text-anchor="start" x="580.5" y="-430.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">VarianteAnnonce</text>
+<text text-anchor="start" x="580.5" y="-400.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="580.5" y="-385.3" font-family="DejaVu Sans" font-size="14.00">− reference: String</text>
+<text text-anchor="start" x="580.5" y="-370.3" font-family="DejaVu Sans" font-size="14.00">− attributs: JSON</text>
+<text text-anchor="start" x="580.5" y="-355.3" font-family="DejaVu Sans" font-size="14.00">− prix: Decimal</text>
+<polygon fill="none" stroke="black" points="572,-344 572,-449 723,-449 723,-344 572,-344"/>
+</g>
+<!-- Annonce&#45;&#45;VarianteAnnonce -->
+<g id="edge6" class="edge">
+<title>Annonce&#45;&#45;VarianteAnnonce</title>
+<path fill="none" stroke="#475569" d="M420.62,-308.91C469.53,-327.87 527.12,-350.21 571.91,-367.57"/>
+<polygon fill="#475569" stroke="#475569" points="420.55,-308.88 413.51,-310.44 409.36,-304.54 416.4,-302.98 420.55,-308.88"/>
+<text text-anchor="middle" x="472.5" y="-339.5" font-family="DejaVu Sans" font-size="10.00">variantes</text>
+<text text-anchor="middle" x="551.95" y="-366.4" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="429.31" y="-300.71" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- SoldeStock -->
+<g id="node7" class="node">
+<title>SoldeStock</title>
+<polygon fill="#e5edf6" stroke="transparent" points="893,-291.5 893,-320.5 1105,-320.5 1105,-291.5 893,-291.5"/>
+<text text-anchor="start" x="955" y="-303.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SoldeStock</text>
+<text text-anchor="start" x="900" y="-273.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="900" y="-258.3" font-family="DejaVu Sans" font-size="14.00">− quantitePhysique: Integer</text>
+<text text-anchor="start" x="900" y="-243.3" font-family="DejaVu Sans" font-size="14.00">− quantiteReservee: Integer</text>
+<text text-anchor="start" x="900" y="-214.3" font-family="DejaVu Sans" font-size="14.00">+ disponible(): Integer</text>
+<polygon fill="none" stroke="black" points="892,-203 892,-322 1106,-322 1106,-203 892,-203"/>
+</g>
+<!-- VarianteAnnonce&#45;&#45;SoldeStock -->
+<g id="edge7" class="edge">
+<title>VarianteAnnonce&#45;&#45;SoldeStock</title>
+<path fill="none" stroke="#475569" d="M723.05,-367.92C772.16,-349.09 837.23,-324.14 891.74,-303.24"/>
+<text text-anchor="middle" x="825.5" y="-340.5" font-family="DejaVu Sans" font-size="10.00">stock</text>
+<text text-anchor="middle" x="877.84" y="-315.12" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="736.95" y="-351.04" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- MouvementStock -->
+<g id="node8" class="node">
+<title>MouvementStock</title>
+<polygon fill="#e5edf6" stroke="transparent" points="902,-418.5 902,-447.5 1097,-447.5 1097,-418.5 902,-418.5"/>
+<text text-anchor="start" x="931" y="-430.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">MouvementStock</text>
+<text text-anchor="start" x="909" y="-400.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="909" y="-385.3" font-family="DejaVu Sans" font-size="14.00">− quantiteSignee: Integer</text>
+<text text-anchor="start" x="909" y="-370.3" font-family="DejaVu Sans" font-size="14.00">− motif: String</text>
+<text text-anchor="start" x="909" y="-355.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="900.5,-344 900.5,-449 1097.5,-449 1097.5,-344 900.5,-344"/>
+</g>
+<!-- VarianteAnnonce&#45;&#45;MouvementStock -->
+<g id="edge8" class="edge">
+<title>VarianteAnnonce&#45;&#45;MouvementStock</title>
+<path fill="none" stroke="#475569" d="M723.05,-396.5C774.77,-396.5 844.18,-396.5 900.32,-396.5"/>
+<text text-anchor="middle" x="825.5" y="-399.5" font-family="DejaVu Sans" font-size="10.00">historique</text>
+<text text-anchor="middle" x="882.2" y="-402.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="741.17" y="-385.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ReservationStock -->
+<g id="node9" class="node">
+<title>ReservationStock</title>
+<polygon fill="#e5edf6" stroke="transparent" points="911,-589.5 911,-618.5 1087,-618.5 1087,-589.5 911,-589.5"/>
+<text text-anchor="start" x="929.5" y="-601.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ReservationStock</text>
+<text text-anchor="start" x="918" y="-571.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="918" y="-556.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="918" y="-541.3" font-family="DejaVu Sans" font-size="14.00">− expiration: DateTime</text>
+<text text-anchor="start" x="918" y="-526.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="918" y="-497.3" font-family="DejaVu Sans" font-size="14.00">+ confirmer(): void</text>
+<text text-anchor="start" x="918" y="-482.3" font-family="DejaVu Sans" font-size="14.00">+ liberer(): void</text>
+<polygon fill="none" stroke="black" points="910,-471 910,-620 1088,-620 1088,-471 910,-471"/>
+</g>
+<!-- VarianteAnnonce&#45;&#45;ReservationStock -->
+<g id="edge9" class="edge">
+<title>VarianteAnnonce&#45;&#45;ReservationStock</title>
+<path fill="none" stroke="#475569" d="M723.05,-428.28C777.78,-451.61 852.31,-483.39 909.97,-507.97"/>
+<text text-anchor="middle" x="825.5" y="-486.5" font-family="DejaVu Sans" font-size="10.00">reservations</text>
+<text text-anchor="middle" x="889.99" y="-506.14" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="743.04" y="-425.11" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- LignePanier -->
+<g id="node12" class="node">
+<title>LignePanier</title>
+<polygon fill="#e5edf6" stroke="transparent" points="925,-125.5 925,-154.5 1073,-154.5 1073,-125.5 925,-125.5"/>
+<text text-anchor="start" x="952" y="-137.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">LignePanier</text>
+<text text-anchor="start" x="932" y="-107.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="932" y="-92.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<polygon fill="none" stroke="black" points="924,-81 924,-156 1074,-156 1074,-81 924,-81"/>
+</g>
+<!-- VarianteAnnonce&#45;&#45;LignePanier -->
+<g id="edge13" class="edge">
+<title>VarianteAnnonce&#45;&#45;LignePanier</title>
+<path fill="none" stroke="#475569" d="M723.28,-357.91C735.62,-350.41 747.98,-342.17 759,-333.5 792.86,-306.87 859.39,-220.64 892,-192.5 906.7,-179.82 923.56,-167.25 939.46,-156.18"/>
+<text text-anchor="middle" x="825.5" y="-299.5" font-family="DejaVu Sans" font-size="10.00">selection</text>
+<text text-anchor="middle" x="929.48" y="-171.01" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="734.31" y="-338.73" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- LigneCommande -->
+<g id="node10" class="node">
+<title>LigneCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="575.5,-559.5 575.5,-588.5 720.5,-588.5 720.5,-559.5 575.5,-559.5"/>
+<text text-anchor="start" x="582.5" y="-571.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">LigneCommande</text>
+<text text-anchor="start" x="582.5" y="-541.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="582.5" y="-512.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="574,-501 574,-590 721,-590 721,-501 574,-501"/>
+</g>
+<!-- LigneCommande&#45;&#45;ReservationStock -->
+<g id="edge10" class="edge">
+<title>LigneCommande&#45;&#45;ReservationStock</title>
+<path fill="none" stroke="#475569" d="M721.34,-545.5C776.16,-545.5 851.54,-545.5 909.77,-545.5"/>
+<text text-anchor="middle" x="825.5" y="-548.5" font-family="DejaVu Sans" font-size="10.00">reserve</text>
+<text text-anchor="middle" x="891.64" y="-551.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="739.47" y="-534.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Panier -->
+<g id="node11" class="node">
+<title>Panier</title>
+<polygon fill="#e5edf6" stroke="transparent" points="537.5,-51.5 537.5,-80.5 758.5,-80.5 758.5,-51.5 537.5,-51.5"/>
+<text text-anchor="start" x="622.5" y="-63.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Panier</text>
+<text text-anchor="start" x="544.5" y="-33.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="544.5" y="-18.3" font-family="DejaVu Sans" font-size="14.00">− dateModification: DateTime</text>
+<polygon fill="none" stroke="black" points="536,-7 536,-82 759,-82 759,-7 536,-7"/>
+</g>
+<!-- Panier&#45;&#45;LignePanier -->
+<g id="edge12" class="edge">
+<title>Panier&#45;&#45;LignePanier</title>
+<path fill="none" stroke="#475569" d="M770.89,-70.41C821.94,-81.22 879.56,-93.42 923.99,-102.83"/>
+<polygon fill="#475569" stroke="#475569" points="770.82,-70.4 764.13,-73.07 759.08,-67.91 765.78,-65.24 770.82,-70.4"/>
+<text text-anchor="middle" x="825.5" y="-90.5" font-family="DejaVu Sans" font-size="10.00">articles</text>
+<text text-anchor="middle" x="904.5" y="-104.84" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="778.57" y="-60.9" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Utilisateur -->
+<g id="node13" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="270,-58.5 270,-87.5 367,-87.5 367,-58.5 270,-58.5"/>
+<text text-anchor="start" x="277" y="-70.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="277" y="-40.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="277" y="-11.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="268.5,0 268.5,-89 367.5,-89 367.5,0 268.5,0"/>
+</g>
+<!-- Utilisateur&#45;&#45;Panier -->
+<g id="edge11" class="edge">
+<title>Utilisateur&#45;&#45;Panier</title>
+<path fill="none" stroke="#475569" d="M367.68,-44.5C411.87,-44.5 478.66,-44.5 535.8,-44.5"/>
+<text text-anchor="middle" x="472.5" y="-47.5" font-family="DejaVu Sans" font-size="10.00">paniers</text>
+<text text-anchor="middle" x="517.68" y="-50.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="385.8" y="-33.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+</g>
+</svg>
+</div><p class="note">Une variante par défaut est proposée pour les annonces sans options. Le stock est facultatif pour les services. Une réservation est temporaire puis confirmée ou libérée. Les paniers historiques sont conservables ; au plus un panier actif par utilisateur est proposé.</p></section><section id="v3"><h2>3. Mandats et commandes</h2><div class="diagram"><svg width="1485pt" height="544pt"
+ viewBox="0.00 0.00 1485.00 544.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 526)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-526 1467,-526 1467,18 -18,18"/>
+<!-- Utilisateur -->
+<g id="node1" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="14,-432.5 14,-461.5 111,-461.5 111,-432.5 14,-432.5"/>
+<text text-anchor="start" x="21" y="-444.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="21" y="-414.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="21" y="-385.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="12.5,-374 12.5,-463 111.5,-463 111.5,-374 12.5,-374"/>
+</g>
+<!-- Commande -->
+<g id="node6" class="node">
+<title>Commande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="241,-477.5 241,-506.5 433,-506.5 433,-477.5 241,-477.5"/>
+<text text-anchor="start" x="293" y="-489.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Commande</text>
+<text text-anchor="start" x="248" y="-459.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="248" y="-444.3" font-family="DejaVu Sans" font-size="14.00">− reference: String</text>
+<text text-anchor="start" x="248" y="-429.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<text text-anchor="start" x="248" y="-414.3" font-family="DejaVu Sans" font-size="14.00">− total: Decimal</text>
+<text text-anchor="start" x="248" y="-399.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="248" y="-384.3" font-family="DejaVu Sans" font-size="14.00">− tauxFige: Decimal</text>
+<text text-anchor="start" x="248" y="-369.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="248" y="-340.3" font-family="DejaVu Sans" font-size="14.00">+ calculerTotal(): Decimal</text>
+<polygon fill="none" stroke="black" points="240,-329 240,-508 434,-508 434,-329 240,-329"/>
+</g>
+<!-- Utilisateur&#45;&#45;Commande -->
+<g id="edge4" class="edge">
+<title>Utilisateur&#45;&#45;Commande</title>
+<path fill="none" stroke="#475569" d="M111.81,-418.5C147.31,-418.5 196.54,-418.5 239.83,-418.5"/>
+<text text-anchor="middle" x="182" y="-421.5" font-family="DejaVu Sans" font-size="10.00">acheteur</text>
+<text text-anchor="middle" x="221.7" y="-424.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="129.93" y="-407.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ProfilVendeur -->
+<g id="node2" class="node">
+<title>ProfilVendeur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-276.5 1,-305.5 123,-305.5 123,-276.5 1,-276.5"/>
+<text text-anchor="start" x="8" y="-288.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ProfilVendeur</text>
+<text text-anchor="start" x="8" y="-258.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-229.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="0,-218 0,-307 124,-307 124,-218 0,-218"/>
+</g>
+<!-- MandatVente -->
+<g id="node4" class="node">
+<title>MandatVente</title>
+<polygon fill="#e5edf6" stroke="transparent" points="248,-221.5 248,-250.5 427,-250.5 427,-221.5 248,-221.5"/>
+<text text-anchor="start" x="284.5" y="-233.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">MandatVente</text>
+<text text-anchor="start" x="255" y="-203.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="255" y="-188.3" font-family="DejaVu Sans" font-size="14.00">− dateDebut: DateTime</text>
+<text text-anchor="start" x="255" y="-173.3" font-family="DejaVu Sans" font-size="14.00">− dateFin: DateTime</text>
+<text text-anchor="start" x="255" y="-158.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="255" y="-143.3" font-family="DejaVu Sans" font-size="14.00">− conditions: String</text>
+<polygon fill="none" stroke="black" points="246.5,-131.5 246.5,-251.5 427.5,-251.5 427.5,-131.5 246.5,-131.5"/>
+</g>
+<!-- ProfilVendeur&#45;&#45;MandatVente -->
+<g id="edge1" class="edge">
+<title>ProfilVendeur&#45;&#45;MandatVente</title>
+<path fill="none" stroke="#475569" d="M124.27,-246.57C160.27,-237.2 206.42,-225.2 246.44,-214.79"/>
+<text text-anchor="middle" x="182" y="-238.5" font-family="DejaVu Sans" font-size="10.00">mandant</text>
+<text text-anchor="middle" x="231.03" y="-225.03" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="139.68" y="-231.32" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- SousCommande -->
+<g id="node7" class="node">
+<title>SousCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="559.5,-342.5 559.5,-371.5 748.5,-371.5 748.5,-342.5 559.5,-342.5"/>
+<text text-anchor="start" x="591" y="-354.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SousCommande</text>
+<text text-anchor="start" x="566.5" y="-324.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="566.5" y="-309.3" font-family="DejaVu Sans" font-size="14.00">− reference: String</text>
+<text text-anchor="start" x="566.5" y="-294.3" font-family="DejaVu Sans" font-size="14.00">− modele: ModeleVente</text>
+<text text-anchor="start" x="566.5" y="-279.3" font-family="DejaVu Sans" font-size="14.00">− total: Decimal</text>
+<text text-anchor="start" x="566.5" y="-264.3" font-family="DejaVu Sans" font-size="14.00">− fraisLivraison: Decimal</text>
+<text text-anchor="start" x="566.5" y="-249.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="558,-238 558,-373 749,-373 749,-238 558,-238"/>
+</g>
+<!-- ProfilVendeur&#45;&#45;SousCommande -->
+<g id="edge6" class="edge">
+<title>ProfilVendeur&#45;&#45;SousCommande</title>
+<path fill="none" stroke="#475569" d="M124.14,-266.96C227.16,-274.47 435.98,-289.71 557.99,-298.61"/>
+<text text-anchor="middle" x="337" y="-292.5" font-family="DejaVu Sans" font-size="10.00">vendeur</text>
+<text text-anchor="middle" x="539.29" y="-303.22" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="142.84" y="-257.35" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Annonce -->
+<g id="node3" class="node">
+<title>Annonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="293,-78.5 293,-107.5 382,-107.5 382,-78.5 293,-78.5"/>
+<text text-anchor="start" x="303.5" y="-90.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Annonce</text>
+<text text-anchor="start" x="300" y="-60.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="300" y="-31.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="291.5,-20 291.5,-109 382.5,-109 382.5,-20 291.5,-20"/>
+</g>
+<!-- ArticleConfie -->
+<g id="node5" class="node">
+<title>ArticleConfie</title>
+<polygon fill="#e5edf6" stroke="transparent" points="562.5,-185.5 562.5,-214.5 744.5,-214.5 744.5,-185.5 562.5,-185.5"/>
+<text text-anchor="start" x="602.5" y="-197.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ArticleConfie</text>
+<text text-anchor="start" x="569.5" y="-167.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="569.5" y="-152.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="569.5" y="-137.3" font-family="DejaVu Sans" font-size="14.00">− prixPlancher: Decimal</text>
+<text text-anchor="start" x="569.5" y="-122.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<polygon fill="none" stroke="black" points="561.5,-111 561.5,-216 745.5,-216 745.5,-111 561.5,-111"/>
+</g>
+<!-- Annonce&#45;&#45;ArticleConfie -->
+<g id="edge3" class="edge">
+<title>Annonce&#45;&#45;ArticleConfie</title>
+<path fill="none" stroke="#475569" d="M382.73,-78.58C429.02,-93.15 502.65,-116.33 561.29,-134.79"/>
+<text text-anchor="middle" x="496" y="-123.5" font-family="DejaVu Sans" font-size="10.00">concerne</text>
+<text text-anchor="middle" x="541.47" y="-134.91" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="402.55" y="-73.46" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- MandatVente&#45;&#45;ArticleConfie -->
+<g id="edge2" class="edge">
+<title>MandatVente&#45;&#45;ArticleConfie</title>
+<path fill="none" stroke="#475569" d="M439.67,-182.45C478.81,-178.96 523.22,-175.01 561.31,-171.62"/>
+<polygon fill="#475569" stroke="#475569" points="439.65,-182.45 434.03,-186.97 427.7,-183.51 433.32,-179 439.65,-182.45"/>
+<text text-anchor="middle" x="496" y="-182.5" font-family="DejaVu Sans" font-size="10.00">biens</text>
+<text text-anchor="middle" x="544.01" y="-179.14" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="445.01" y="-170.99" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- LigneCommande -->
+<g id="node8" class="node">
+<title>LigneCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="889,-193.5 889,-222.5 1093,-222.5 1093,-193.5 889,-193.5"/>
+<text text-anchor="start" x="925.5" y="-205.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">LigneCommande</text>
+<text text-anchor="start" x="896" y="-175.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="896" y="-160.3" font-family="DejaVu Sans" font-size="14.00">− libelleFige: String</text>
+<text text-anchor="start" x="896" y="-145.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="896" y="-130.3" font-family="DejaVu Sans" font-size="14.00">− prixUnitaireFige: Decimal</text>
+<text text-anchor="start" x="896" y="-115.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<polygon fill="none" stroke="black" points="888,-103.5 888,-223.5 1094,-223.5 1094,-103.5 888,-103.5"/>
+</g>
+<!-- ArticleConfie&#45;&#45;LigneCommande -->
+<g id="edge9" class="edge">
+<title>ArticleConfie&#45;&#45;LigneCommande</title>
+<path fill="none" stroke="#475569" d="M745.73,-163.5C789.68,-163.5 842.55,-163.5 887.85,-163.5"/>
+<text text-anchor="middle" x="809.5" y="-166.5" font-family="DejaVu Sans" font-size="10.00">execution</text>
+<text text-anchor="middle" x="869.72" y="-169.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="763.86" y="-152.55" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Commande&#45;&#45;SousCommande -->
+<g id="edge5" class="edge">
+<title>Commande&#45;&#45;SousCommande</title>
+<path fill="none" stroke="#475569" d="M445.74,-379.79C482.15,-366.71 522.51,-352.21 557.83,-339.52"/>
+<polygon fill="#475569" stroke="#475569" points="445.36,-379.92 441.07,-385.72 434.07,-383.98 438.36,-378.19 445.36,-379.92"/>
+<text text-anchor="middle" x="496" y="-372.5" font-family="DejaVu Sans" font-size="10.00">repartition</text>
+<text text-anchor="middle" x="543.63" y="-351.1" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="448.27" y="-367.4" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- SousCommande&#45;&#45;LigneCommande -->
+<g id="edge7" class="edge">
+<title>SousCommande&#45;&#45;LigneCommande</title>
+<path fill="none" stroke="#475569" d="M760.6,-260.59C801.26,-243.38 847.53,-223.8 887.81,-206.75"/>
+<polygon fill="#475569" stroke="#475569" points="760.35,-260.7 756.38,-266.72 749.3,-265.38 753.26,-259.36 760.35,-260.7"/>
+<text text-anchor="middle" x="809.5" y="-250.5" font-family="DejaVu Sans" font-size="10.00">lignes</text>
+<text text-anchor="middle" x="874.41" y="-219.1" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="762.69" y="-248.03" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- EvenementStatutCommande -->
+<g id="node10" class="node">
+<title>EvenementStatutCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="871,-323.5 871,-352.5 1111,-352.5 1111,-323.5 871,-323.5"/>
+<text text-anchor="start" x="878" y="-335.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">EvenementStatutCommande</text>
+<text text-anchor="start" x="878" y="-305.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="878" y="-290.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<text text-anchor="start" x="878" y="-275.3" font-family="DejaVu Sans" font-size="14.00">− ancienStatut: String</text>
+<text text-anchor="start" x="878" y="-260.3" font-family="DejaVu Sans" font-size="14.00">− nouveauStatut: String</text>
+<polygon fill="none" stroke="black" points="870,-249 870,-354 1112,-354 1112,-249 870,-249"/>
+</g>
+<!-- SousCommande&#45;&#45;EvenementStatutCommande -->
+<g id="edge10" class="edge">
+<title>SousCommande&#45;&#45;EvenementStatutCommande</title>
+<path fill="none" stroke="#475569" d="M761.35,-304.23C795.93,-303.81 834.51,-303.35 869.98,-302.93"/>
+<polygon fill="#475569" stroke="#475569" points="761.29,-304.23 755.34,-308.3 749.3,-304.37 755.25,-300.3 761.29,-304.23"/>
+<text text-anchor="middle" x="809.5" y="-307.5" font-family="DejaVu Sans" font-size="10.00">historique</text>
+<text text-anchor="middle" x="851.95" y="-309.1" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="767.32" y="-293.2" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Expedition -->
+<g id="node12" class="node">
+<title>Expedition</title>
+<polygon fill="#e5edf6" stroke="transparent" points="901,-450.5 901,-479.5 1082,-479.5 1082,-450.5 901,-450.5"/>
+<text text-anchor="start" x="949.5" y="-462.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Expedition</text>
+<text text-anchor="start" x="908" y="-432.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="908" y="-417.3" font-family="DejaVu Sans" font-size="14.00">− referenceSuivi: String</text>
+<text text-anchor="start" x="908" y="-402.3" font-family="DejaVu Sans" font-size="14.00">− adresseFigee: String</text>
+<text text-anchor="start" x="908" y="-387.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="899.5,-376 899.5,-481 1082.5,-481 1082.5,-376 899.5,-376"/>
+</g>
+<!-- SousCommande&#45;&#45;Expedition -->
+<g id="edge12" class="edge">
+<title>SousCommande&#45;&#45;Expedition</title>
+<path fill="none" stroke="#475569" d="M749.3,-340.25C796.38,-357.52 852.99,-378.27 899.48,-395.31"/>
+<text text-anchor="middle" x="809.5" y="-374.5" font-family="DejaVu Sans" font-size="10.00">livraisons</text>
+<text text-anchor="middle" x="879.55" y="-394.51" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="769.22" y="-336.06" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ReservationService -->
+<g id="node11" class="node">
+<title>ReservationService</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1235.5,-185.5 1235.5,-214.5 1448.5,-214.5 1448.5,-185.5 1235.5,-185.5"/>
+<text text-anchor="start" x="1265.5" y="-197.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ReservationService</text>
+<text text-anchor="start" x="1242.5" y="-167.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="1242.5" y="-152.3" font-family="DejaVu Sans" font-size="14.00">− debutDemande: DateTime</text>
+<text text-anchor="start" x="1242.5" y="-137.3" font-family="DejaVu Sans" font-size="14.00">− debutConfirme: DateTime</text>
+<text text-anchor="start" x="1242.5" y="-122.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="1234,-111 1234,-216 1449,-216 1449,-111 1234,-111"/>
+</g>
+<!-- LigneCommande&#45;&#45;ReservationService -->
+<g id="edge11" class="edge">
+<title>LigneCommande&#45;&#45;ReservationService</title>
+<path fill="none" stroke="#475569" d="M1094.21,-163.5C1138.09,-163.5 1189.38,-163.5 1233.75,-163.5"/>
+<text text-anchor="middle" x="1173" y="-166.5" font-family="DejaVu Sans" font-size="10.00">prestation</text>
+<text text-anchor="middle" x="1215.62" y="-169.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="1112.33" y="-152.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- VarianteAnnonce -->
+<g id="node9" class="node">
+<title>VarianteAnnonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="579.5,-58.5 579.5,-87.5 728.5,-87.5 728.5,-58.5 579.5,-58.5"/>
+<text text-anchor="start" x="586.5" y="-70.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">VarianteAnnonce</text>
+<text text-anchor="start" x="586.5" y="-40.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="586.5" y="-11.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="578,0 578,-89 729,-89 729,0 578,0"/>
+</g>
+<!-- VarianteAnnonce&#45;&#45;LigneCommande -->
+<g id="edge8" class="edge">
+<title>VarianteAnnonce&#45;&#45;LigneCommande</title>
+<path fill="none" stroke="#475569" d="M729.38,-71.06C776.11,-87.63 836.89,-109.19 888,-127.32"/>
+<text text-anchor="middle" x="809.5" y="-111.5" font-family="DejaVu Sans" font-size="10.00">origine</text>
+<text text-anchor="middle" x="868.09" y="-126.73" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="749.28" y="-66.65" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+</g>
+</svg>
+</div><p class="note">Une sous-commande appartient à un seul vendeur. Le checkout regroupe par vendeur ; si plusieurs modèles financiers coexistent, une règle de subdivision ou de traitement par ligne reste à valider. La variante est facultative pour permettre une ligne issue d’un devis de recherche hors catalogue. Les prix et l’adresse sont figés à la commande.</p></section><section id="v4"><h2>4. Paiements et prix</h2><div class="diagram"><svg width="1215pt" height="703pt"
+ viewBox="0.00 0.00 1215.00 702.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 684.5)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-684.5 1197,-684.5 1197,18 -18,18"/>
+<!-- SousCommande -->
+<g id="node1" class="node">
+<title>SousCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="36,-372.5 36,-401.5 176,-401.5 176,-372.5 36,-372.5"/>
+<text text-anchor="start" x="43" y="-384.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SousCommande</text>
+<text text-anchor="start" x="43" y="-354.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="43" y="-325.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="35,-314 35,-403 177,-403 177,-314 35,-314"/>
+</g>
+<!-- CommissionDue -->
+<g id="node5" class="node">
+<title>CommissionDue</title>
+<polygon fill="#e5edf6" stroke="transparent" points="378,-508.5 378,-537.5 532,-537.5 532,-508.5 378,-508.5"/>
+<text text-anchor="start" x="392.5" y="-520.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">CommissionDue</text>
+<text text-anchor="start" x="385" y="-490.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="385" y="-475.3" font-family="DejaVu Sans" font-size="14.00">− base: Decimal</text>
+<text text-anchor="start" x="385" y="-460.3" font-family="DejaVu Sans" font-size="14.00">− tauxFige: Decimal</text>
+<text text-anchor="start" x="385" y="-445.3" font-family="DejaVu Sans" font-size="14.00">− montant: Decimal</text>
+<text text-anchor="start" x="385" y="-430.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="377,-418.5 377,-538.5 533,-538.5 533,-418.5 377,-418.5"/>
+</g>
+<!-- SousCommande&#45;&#45;CommissionDue -->
+<g id="edge4" class="edge">
+<title>SousCommande&#45;&#45;CommissionDue</title>
+<path fill="none" stroke="#475569" d="M177.22,-382.78C235.15,-402.82 317.22,-431.2 376.95,-451.85"/>
+<text text-anchor="middle" x="278.5" y="-429.5" font-family="DejaVu Sans" font-size="10.00">commission</text>
+<text text-anchor="middle" x="357.05" y="-451.42" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="197.11" y="-378.22" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- AffectationPaiement -->
+<g id="node7" class="node">
+<title>AffectationPaiement</title>
+<polygon fill="#e5edf6" stroke="transparent" points="367,-224.5 367,-253.5 543,-253.5 543,-224.5 367,-224.5"/>
+<text text-anchor="start" x="374" y="-236.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">AffectationPaiement</text>
+<text text-anchor="start" x="374" y="-206.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="374" y="-191.3" font-family="DejaVu Sans" font-size="14.00">− montant: Decimal</text>
+<text text-anchor="start" x="374" y="-176.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<polygon fill="none" stroke="black" points="366,-164.5 366,-254.5 544,-254.5 544,-164.5 366,-164.5"/>
+</g>
+<!-- SousCommande&#45;&#45;AffectationPaiement -->
+<g id="edge6" class="edge">
+<title>SousCommande&#45;&#45;AffectationPaiement</title>
+<path fill="none" stroke="#475569" d="M177.22,-328.35C231.68,-304.96 307.49,-272.41 366,-247.29"/>
+<text text-anchor="middle" x="278.5" y="-300.5" font-family="DejaVu Sans" font-size="10.00">reglement</text>
+<text text-anchor="middle" x="352.68" y="-259.71" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="190.54" y="-310.93" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ReversementVendeur -->
+<g id="node10" class="node">
+<title>ReversementVendeur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="346,-366.5 346,-395.5 564,-395.5 564,-366.5 346,-366.5"/>
+<text text-anchor="start" x="370" y="-378.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ReversementVendeur</text>
+<text text-anchor="start" x="353" y="-348.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="353" y="-333.3" font-family="DejaVu Sans" font-size="14.00">− montantNet: Decimal</text>
+<text text-anchor="start" x="353" y="-318.3" font-family="DejaVu Sans" font-size="14.00">− autorisation: String</text>
+<text text-anchor="start" x="353" y="-303.3" font-family="DejaVu Sans" font-size="14.00">− referenceOperateur: String</text>
+<text text-anchor="start" x="353" y="-288.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="345,-276.5 345,-396.5 565,-396.5 565,-276.5 345,-276.5"/>
+</g>
+<!-- SousCommande&#45;&#45;ReversementVendeur -->
+<g id="edge9" class="edge">
+<title>SousCommande&#45;&#45;ReversementVendeur</title>
+<path fill="none" stroke="#475569" d="M177.22,-354.05C225.34,-351 290.13,-346.89 344.93,-343.42"/>
+<text text-anchor="middle" x="278.5" y="-352.5" font-family="DejaVu Sans" font-size="10.00">net vendeur</text>
+<text text-anchor="middle" x="327.37" y="-350.5" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="194.78" y="-341.97" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Devise -->
+<g id="node2" class="node">
+<title>Devise</title>
+<polygon fill="#e5edf6" stroke="transparent" points="26,-636.5 26,-665.5 186,-665.5 186,-636.5 26,-636.5"/>
+<text text-anchor="start" x="79.5" y="-648.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Devise</text>
+<text text-anchor="start" x="33" y="-618.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="33" y="-603.3" font-family="DejaVu Sans" font-size="14.00">− code: CodeDevise</text>
+<text text-anchor="start" x="33" y="-588.3" font-family="DejaVu Sans" font-size="14.00">− decimales: Integer</text>
+<polygon fill="none" stroke="black" points="25,-576.5 25,-666.5 187,-666.5 187,-576.5 25,-576.5"/>
+</g>
+<!-- TauxChange -->
+<g id="node3" class="node">
+<title>TauxChange</title>
+<polygon fill="#e5edf6" stroke="transparent" points="371,-620.5 371,-649.5 540,-649.5 540,-620.5 371,-620.5"/>
+<text text-anchor="start" x="407.5" y="-632.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">TauxChange</text>
+<text text-anchor="start" x="378" y="-602.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="378" y="-587.3" font-family="DejaVu Sans" font-size="14.00">− valeur: Decimal</text>
+<text text-anchor="start" x="378" y="-572.3" font-family="DejaVu Sans" font-size="14.00">− dateEffet: DateTime</text>
+<polygon fill="none" stroke="black" points="369.5,-560.5 369.5,-650.5 540.5,-650.5 540.5,-560.5 369.5,-560.5"/>
+</g>
+<!-- Devise&#45;&#45;TauxChange -->
+<g id="edge1" class="edge">
+<title>Devise&#45;&#45;TauxChange</title>
+<path fill="none" stroke="#475569" d="M187.04,-617.81C241.59,-615.29 313.69,-611.97 369.21,-609.41"/>
+<text text-anchor="middle" x="278.5" y="-618.5" font-family="DejaVu Sans" font-size="10.00">source</text>
+<text text-anchor="middle" x="351.49" y="-616.19" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="204.76" y="-606.03" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Devise&#45;&#45;TauxChange -->
+<g id="edge2" class="edge">
+<title>Devise&#45;&#45;TauxChange</title>
+<path fill="none" stroke="#475569" d="M187.23,-605.44C207.01,-602.14 228.21,-599.17 248,-597.5 287.85,-594.13 332.17,-595.23 369.45,-597.53"/>
+<text text-anchor="middle" x="278.5" y="-600.5" font-family="DejaVu Sans" font-size="10.00">cible</text>
+<text text-anchor="middle" x="350.87" y="-602.44" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="203.75" y="-591.67" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- RegleCommission -->
+<g id="node4" class="node">
+<title>RegleCommission</title>
+<polygon fill="#e5edf6" stroke="transparent" points="16,-500.5 16,-529.5 196,-529.5 196,-500.5 16,-500.5"/>
+<text text-anchor="start" x="36.5" y="-512.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">RegleCommission</text>
+<text text-anchor="start" x="23" y="-482.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="23" y="-467.3" font-family="DejaVu Sans" font-size="14.00">− modele: ModeleVente</text>
+<text text-anchor="start" x="23" y="-452.3" font-family="DejaVu Sans" font-size="14.00">− taux: Decimal</text>
+<text text-anchor="start" x="23" y="-437.3" font-family="DejaVu Sans" font-size="14.00">− dateEffet: DateTime</text>
+<polygon fill="none" stroke="black" points="15,-426 15,-531 197,-531 197,-426 15,-426"/>
+</g>
+<!-- RegleCommission&#45;&#45;CommissionDue -->
+<g id="edge3" class="edge">
+<title>RegleCommission&#45;&#45;CommissionDue</title>
+<path fill="none" stroke="#475569" d="M197.26,-478.5C252.99,-478.5 323.73,-478.5 376.83,-478.5"/>
+<text text-anchor="middle" x="278.5" y="-481.5" font-family="DejaVu Sans" font-size="10.00">application</text>
+<text text-anchor="middle" x="358.71" y="-484.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="215.39" y="-467.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- TentativePaiement -->
+<g id="node6" class="node">
+<title>TentativePaiement</title>
+<polygon fill="#e5edf6" stroke="transparent" points="8,-148.5 8,-177.5 205,-177.5 205,-148.5 8,-148.5"/>
+<text text-anchor="start" x="32.5" y="-160.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">TentativePaiement</text>
+<text text-anchor="start" x="15" y="-130.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="15" y="-115.3" font-family="DejaVu Sans" font-size="14.00">− referenceUnique: String</text>
+<text text-anchor="start" x="15" y="-100.3" font-family="DejaVu Sans" font-size="14.00">− cleIdempotence: String</text>
+<text text-anchor="start" x="15" y="-85.3" font-family="DejaVu Sans" font-size="14.00">− montant: Decimal</text>
+<text text-anchor="start" x="15" y="-70.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="15" y="-55.3" font-family="DejaVu Sans" font-size="14.00">− operateur: Operateur</text>
+<text text-anchor="start" x="15" y="-40.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="15" y="-11.3" font-family="DejaVu Sans" font-size="14.00">+ confirmer(): void</text>
+<polygon fill="none" stroke="black" points="6.5,0 6.5,-179 205.5,-179 205.5,0 6.5,0"/>
+</g>
+<!-- TentativePaiement&#45;&#45;AffectationPaiement -->
+<g id="edge5" class="edge">
+<title>TentativePaiement&#45;&#45;AffectationPaiement</title>
+<path fill="none" stroke="#475569" d="M216.91,-127.51C264.99,-144.14 320.62,-163.37 365.9,-179.03"/>
+<polygon fill="#475569" stroke="#475569" points="216.85,-127.49 209.87,-129.31 205.51,-123.57 212.49,-121.75 216.85,-127.49"/>
+<text text-anchor="middle" x="278.5" y="-160.5" font-family="DejaVu Sans" font-size="10.00">affectations</text>
+<text text-anchor="middle" x="346.01" y="-178.6" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="225.4" y="-119" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- EvenementOperateur -->
+<g id="node8" class="node">
+<title>EvenementOperateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="353,-111.5 353,-140.5 558,-140.5 558,-111.5 353,-111.5"/>
+<text text-anchor="start" x="370.5" y="-123.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">EvenementOperateur</text>
+<text text-anchor="start" x="360" y="-93.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="360" y="-78.3" font-family="DejaVu Sans" font-size="14.00">− referenceExterne: String</text>
+<text text-anchor="start" x="360" y="-63.3" font-family="DejaVu Sans" font-size="14.00">− dateReception: DateTime</text>
+<text text-anchor="start" x="360" y="-48.3" font-family="DejaVu Sans" font-size="14.00">− authentifie: Boolean</text>
+<polygon fill="none" stroke="black" points="351.5,-37 351.5,-142 558.5,-142 558.5,-37 351.5,-37"/>
+</g>
+<!-- TentativePaiement&#45;&#45;EvenementOperateur -->
+<g id="edge7" class="edge">
+<title>TentativePaiement&#45;&#45;EvenementOperateur</title>
+<path fill="none" stroke="#475569" d="M205.51,-89.5C251.09,-89.5 305.23,-89.5 351.32,-89.5"/>
+<text text-anchor="middle" x="278.5" y="-92.5" font-family="DejaVu Sans" font-size="10.00">notifications</text>
+<text text-anchor="middle" x="333.19" y="-95.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="223.63" y="-78.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- EcritureGrandLivre -->
+<g id="node12" class="node">
+<title>EcritureGrandLivre</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1011.5,-246.5 1011.5,-275.5 1178.5,-275.5 1178.5,-246.5 1011.5,-246.5"/>
+<text text-anchor="start" x="1020.5" y="-258.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">EcritureGrandLivre</text>
+<text text-anchor="start" x="1018.5" y="-228.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="1018.5" y="-213.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<text text-anchor="start" x="1018.5" y="-198.3" font-family="DejaVu Sans" font-size="14.00">− compte: String</text>
+<text text-anchor="start" x="1018.5" y="-183.3" font-family="DejaVu Sans" font-size="14.00">− sens: SensEcriture</text>
+<text text-anchor="start" x="1018.5" y="-168.3" font-family="DejaVu Sans" font-size="14.00">− montant: Decimal</text>
+<text text-anchor="start" x="1018.5" y="-153.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<polygon fill="none" stroke="black" points="1010,-142 1010,-277 1179,-277 1179,-142 1010,-142"/>
+</g>
+<!-- TentativePaiement&#45;&#45;EcritureGrandLivre -->
+<g id="edge11" class="edge">
+<title>TentativePaiement&#45;&#45;EcritureGrandLivre</title>
+<path fill="none" stroke="#475569" d="M205.7,-56.72C248.07,-44.29 298.45,-31.65 345,-25.5 441.94,-12.69 468.59,-9.2 565,-25.5 727.85,-53.04 907.47,-125.14 1009.78,-170.48"/>
+<text text-anchor="middle" x="627.5" y="-47.5" font-family="DejaVu Sans" font-size="10.00">paiement</text>
+<text text-anchor="middle" x="989.78" y="-168.49" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="220.77" y="-41.08" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Remboursement -->
+<g id="node9" class="node">
+<title>Remboursement</title>
+<polygon fill="#e5edf6" stroke="transparent" points="691.5,-231.5 691.5,-260.5 858.5,-260.5 858.5,-231.5 691.5,-231.5"/>
+<text text-anchor="start" x="710" y="-243.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Remboursement</text>
+<text text-anchor="start" x="698.5" y="-213.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="698.5" y="-198.3" font-family="DejaVu Sans" font-size="14.00">− montant: Decimal</text>
+<text text-anchor="start" x="698.5" y="-183.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="698.5" y="-168.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="690,-157 690,-262 859,-262 859,-157 690,-157"/>
+</g>
+<!-- AffectationPaiement&#45;&#45;Remboursement -->
+<g id="edge8" class="edge">
+<title>AffectationPaiement&#45;&#45;Remboursement</title>
+<path fill="none" stroke="#475569" d="M544.02,-209.5C589.62,-209.5 645.02,-209.5 689.96,-209.5"/>
+<text text-anchor="middle" x="627.5" y="-212.5" font-family="DejaVu Sans" font-size="10.00">rembourse</text>
+<text text-anchor="middle" x="671.83" y="-215.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="562.15" y="-198.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Remboursement&#45;&#45;EcritureGrandLivre -->
+<g id="edge13" class="edge">
+<title>Remboursement&#45;&#45;EcritureGrandLivre</title>
+<path fill="none" stroke="#475569" d="M859.05,-209.5C905.61,-209.5 963.4,-209.5 1009.96,-209.5"/>
+<text text-anchor="middle" x="934.5" y="-212.5" font-family="DejaVu Sans" font-size="10.00">remboursement</text>
+<text text-anchor="middle" x="991.83" y="-215.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="877.18" y="-198.55" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- ReversementVendeur&#45;&#45;EcritureGrandLivre -->
+<g id="edge12" class="edge">
+<title>ReversementVendeur&#45;&#45;EcritureGrandLivre</title>
+<path fill="none" stroke="#475569" d="M565.18,-322.32C646.58,-310.99 760.27,-293.54 859,-272.5 909.51,-261.74 965.37,-246.85 1009.9,-234.25"/>
+<text text-anchor="middle" x="774.5" y="-306.5" font-family="DejaVu Sans" font-size="10.00">reversement</text>
+<text text-anchor="middle" x="994.74" y="-244.79" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="581.95" y="-308.92" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- DestinationReversement -->
+<g id="node11" class="node">
+<title>DestinationReversement</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-261.5 1,-290.5 211,-290.5 211,-261.5 1,-261.5"/>
+<text text-anchor="start" x="8" y="-273.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DestinationReversement</text>
+<text text-anchor="start" x="8" y="-243.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-214.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="0,-203 0,-292 212,-292 212,-203 0,-203"/>
+</g>
+<!-- DestinationReversement&#45;&#45;ReversementVendeur -->
+<g id="edge10" class="edge">
+<title>DestinationReversement&#45;&#45;ReversementVendeur</title>
+<path fill="none" stroke="#475569" d="M212.01,-241.68C243.67,-242.43 278.18,-245.82 309,-254.5 327.23,-259.64 345.63,-267.51 362.91,-276.39"/>
+<text text-anchor="middle" x="278.5" y="-257.5" font-family="DejaVu Sans" font-size="10.00">destination</text>
+<text text-anchor="middle" x="342.92" y="-273.27" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="230.4" y="-231.31" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+</g>
+</svg>
+</div><p class="note">CommissionDue est ajoutée pour séparer une règle de calcul d’une dette réelle. Paiement individuel par sous-commande en V1 ; plusieurs affectations ne sont autorisées que si le PSP et le contrat permettent le partage. Produit Jema : aucune commission vendeur. Chaque écriture a exactement une origine parmi paiement, reversement ou remboursement {xor}. Somme des affectations = montant du paiement dans la même devise. Reversements et remboursements plafonnés aux montants éligibles. Aucun portefeuille client retirable.</p></section><section id="v5"><h2>5. Recherche et négociation</h2><div class="diagram"><svg width="1336pt" height="519pt"
+ viewBox="0.00 0.00 1336.00 519.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 501)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-501 1318,-501 1318,18 -18,18"/>
+<!-- Utilisateur -->
+<g id="node1" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1.5,-92.5 1.5,-121.5 98.5,-121.5 98.5,-92.5 1.5,-92.5"/>
+<text text-anchor="start" x="8.5" y="-104.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="8.5" y="-74.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8.5" y="-45.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="0,-34 0,-123 99,-123 99,-34 0,-34"/>
+</g>
+<!-- DemandeRecherche -->
+<g id="node3" class="node">
+<title>DemandeRecherche</title>
+<polygon fill="#e5edf6" stroke="transparent" points="228.5,-309.5 228.5,-338.5 399.5,-338.5 399.5,-309.5 228.5,-309.5"/>
+<text text-anchor="start" x="235.5" y="-321.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DemandeRecherche</text>
+<text text-anchor="start" x="235.5" y="-291.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="235.5" y="-276.3" font-family="DejaVu Sans" font-size="14.00">− lieu: String</text>
+<text text-anchor="start" x="235.5" y="-261.3" font-family="DejaVu Sans" font-size="14.00">− delai: DateTime</text>
+<text text-anchor="start" x="235.5" y="-246.3" font-family="DejaVu Sans" font-size="14.00">− budget: Decimal</text>
+<text text-anchor="start" x="235.5" y="-231.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="235.5" y="-216.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="227,-205 227,-340 400,-340 400,-205 227,-205"/>
+</g>
+<!-- Utilisateur&#45;&#45;DemandeRecherche -->
+<g id="edge1" class="edge">
+<title>Utilisateur&#45;&#45;DemandeRecherche</title>
+<path fill="none" stroke="#475569" d="M99.17,-114.54C134.98,-141.05 184.6,-177.79 226.97,-209.17"/>
+<text text-anchor="middle" x="163" y="-184.5" font-family="DejaVu Sans" font-size="10.00">demandeur</text>
+<text text-anchor="middle" x="207.37" y="-202.67" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="118.76" y="-116.03" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- OffreNegociation -->
+<g id="node8" class="node">
+<title>OffreNegociation</title>
+<polygon fill="#e5edf6" stroke="transparent" points="871,-178.5 871,-207.5 1047,-207.5 1047,-178.5 871,-178.5"/>
+<text text-anchor="start" x="891.5" y="-190.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">OffreNegociation</text>
+<text text-anchor="start" x="878" y="-160.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="878" y="-145.3" font-family="DejaVu Sans" font-size="14.00">− prix: Decimal</text>
+<text text-anchor="start" x="878" y="-130.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="878" y="-115.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="878" y="-100.3" font-family="DejaVu Sans" font-size="14.00">− frais: Decimal</text>
+<text text-anchor="start" x="878" y="-85.3" font-family="DejaVu Sans" font-size="14.00">− expiration: DateTime</text>
+<text text-anchor="start" x="878" y="-70.3" font-family="DejaVu Sans" font-size="14.00">− tauxFige: Decimal</text>
+<text text-anchor="start" x="878" y="-55.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="878" y="-26.3" font-family="DejaVu Sans" font-size="14.00">+ accepter(): void</text>
+<text text-anchor="start" x="878" y="-11.3" font-family="DejaVu Sans" font-size="14.00">+ refuser(): void</text>
+<polygon fill="none" stroke="black" points="870,0 870,-209 1048,-209 1048,0 870,0"/>
+</g>
+<!-- Utilisateur&#45;&#45;OffreNegociation -->
+<g id="edge9" class="edge">
+<title>Utilisateur&#45;&#45;OffreNegociation</title>
+<path fill="none" stroke="#475569" d="M99.24,-77.17C212.41,-74.44 501.69,-69.49 743,-82.5 784.78,-84.75 830.95,-89.22 869.76,-93.54"/>
+<text text-anchor="middle" x="474" y="-78.5" font-family="DejaVu Sans" font-size="10.00">auteur</text>
+<text text-anchor="middle" x="850.82" y="-97.47" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="117.18" y="-65.82" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Annonce -->
+<g id="node2" class="node">
+<title>Annonce</title>
+<polygon fill="#e5edf6" stroke="transparent" points="269.5,-152.5 269.5,-181.5 358.5,-181.5 358.5,-152.5 269.5,-152.5"/>
+<text text-anchor="start" x="280" y="-164.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Annonce</text>
+<text text-anchor="start" x="276.5" y="-134.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="276.5" y="-105.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="268,-94 268,-183 359,-183 359,-94 268,-94"/>
+</g>
+<!-- FilNegociation -->
+<g id="node7" class="node">
+<title>FilNegociation</title>
+<polygon fill="#e5edf6" stroke="transparent" points="581.5,-138.5 581.5,-167.5 709.5,-167.5 709.5,-138.5 581.5,-138.5"/>
+<text text-anchor="start" x="588.5" y="-150.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">FilNegociation</text>
+<text text-anchor="start" x="588.5" y="-120.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="588.5" y="-105.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="580.5,-94 580.5,-169 710.5,-169 710.5,-94 580.5,-94"/>
+</g>
+<!-- Annonce&#45;&#45;FilNegociation -->
+<g id="edge6" class="edge">
+<title>Annonce&#45;&#45;FilNegociation</title>
+<path fill="none" stroke="#475569" d="M359.01,-137.56C416.01,-136.35 515.19,-134.24 580.35,-132.86"/>
+<text text-anchor="middle" x="474" y="-139.5" font-family="DejaVu Sans" font-size="10.00">objet annonce</text>
+<text text-anchor="middle" x="562.4" y="-139.2" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="376.95" y="-126.22" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- ArticleRecherche -->
+<g id="node4" class="node">
+<title>ArticleRecherche</title>
+<polygon fill="#e5edf6" stroke="transparent" points="549.5,-452.5 549.5,-481.5 742.5,-481.5 742.5,-452.5 549.5,-452.5"/>
+<text text-anchor="start" x="579" y="-464.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ArticleRecherche</text>
+<text text-anchor="start" x="556.5" y="-434.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="556.5" y="-419.3" font-family="DejaVu Sans" font-size="14.00">− designation: String</text>
+<text text-anchor="start" x="556.5" y="-404.3" font-family="DejaVu Sans" font-size="14.00">− caracteristiques: String</text>
+<text text-anchor="start" x="556.5" y="-389.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<polygon fill="none" stroke="black" points="548,-378 548,-483 743,-483 743,-378 548,-378"/>
+</g>
+<!-- DemandeRecherche&#45;&#45;ArticleRecherche -->
+<g id="edge2" class="edge">
+<title>DemandeRecherche&#45;&#45;ArticleRecherche</title>
+<path fill="none" stroke="#475569" d="M411.38,-318.89C454.34,-339.46 504.78,-363.6 547.73,-384.17"/>
+<polygon fill="#475569" stroke="#475569" points="411.17,-318.78 404.03,-319.8 400.34,-313.6 407.48,-312.58 411.17,-318.78"/>
+<text text-anchor="middle" x="474" y="-368.5" font-family="DejaVu Sans" font-size="10.00">besoins</text>
+<text text-anchor="middle" x="527.73" y="-381.46" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="420.34" y="-311.3" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DevisRecherche -->
+<g id="node5" class="node">
+<title>DevisRecherche</title>
+<polygon fill="#e5edf6" stroke="transparent" points="554.5,-325.5 554.5,-354.5 736.5,-354.5 736.5,-325.5 554.5,-325.5"/>
+<text text-anchor="start" x="582.5" y="-337.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DevisRecherche</text>
+<text text-anchor="start" x="561.5" y="-307.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="561.5" y="-292.3" font-family="DejaVu Sans" font-size="14.00">− coutProduits: Decimal</text>
+<text text-anchor="start" x="561.5" y="-277.3" font-family="DejaVu Sans" font-size="14.00">− commission: Decimal</text>
+<text text-anchor="start" x="561.5" y="-262.3" font-family="DejaVu Sans" font-size="14.00">− frais: Decimal</text>
+<text text-anchor="start" x="561.5" y="-247.3" font-family="DejaVu Sans" font-size="14.00">− total: Decimal</text>
+<text text-anchor="start" x="561.5" y="-232.3" font-family="DejaVu Sans" font-size="14.00">− devise: CodeDevise</text>
+<text text-anchor="start" x="561.5" y="-217.3" font-family="DejaVu Sans" font-size="14.00">− validite: DateTime</text>
+<text text-anchor="start" x="561.5" y="-202.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="553.5,-191 553.5,-356 737.5,-356 737.5,-191 553.5,-191"/>
+</g>
+<!-- DemandeRecherche&#45;&#45;DevisRecherche -->
+<g id="edge3" class="edge">
+<title>DemandeRecherche&#45;&#45;DevisRecherche</title>
+<path fill="none" stroke="#475569" d="M400.34,-272.76C447.32,-272.9 505.52,-273.08 553.31,-273.22"/>
+<text text-anchor="middle" x="474" y="-275.5" font-family="DejaVu Sans" font-size="10.00">propositions</text>
+<text text-anchor="middle" x="535.16" y="-279.12" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="418.49" y="-261.86" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DemandeRecherche&#45;&#45;FilNegociation -->
+<g id="edge7" class="edge">
+<title>DemandeRecherche&#45;&#45;FilNegociation</title>
+<path fill="none" stroke="#475569" d="M400.34,-235.82C456.68,-211.75 529.15,-180.79 580.46,-158.86"/>
+<text text-anchor="middle" x="474" y="-222.5" font-family="DejaVu Sans" font-size="10.00">objet recherche</text>
+<text text-anchor="middle" x="567.11" y="-171.26" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="413.69" y="-218.43" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- LigneDevis -->
+<g id="node6" class="node">
+<title>LigneDevis</title>
+<polygon fill="#e5edf6" stroke="transparent" points="869,-425.5 869,-454.5 1049,-454.5 1049,-425.5 869,-425.5"/>
+<text text-anchor="start" x="916" y="-437.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">LigneDevis</text>
+<text text-anchor="start" x="876" y="-407.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="876" y="-392.3" font-family="DejaVu Sans" font-size="14.00">− designation: String</text>
+<text text-anchor="start" x="876" y="-377.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="876" y="-362.3" font-family="DejaVu Sans" font-size="14.00">− coutUnitaire: Decimal</text>
+<polygon fill="none" stroke="black" points="868,-351 868,-456 1050,-456 1050,-351 868,-351"/>
+</g>
+<!-- ArticleRecherche&#45;&#45;LigneDevis -->
+<g id="edge5" class="edge">
+<title>ArticleRecherche&#45;&#45;LigneDevis</title>
+<path fill="none" stroke="#475569" d="M743.35,-422.11C783.09,-418.66 828.83,-414.7 867.84,-411.31"/>
+<text text-anchor="middle" x="805.5" y="-421.5" font-family="DejaVu Sans" font-size="10.00">reponse</text>
+<text text-anchor="middle" x="850.52" y="-418.8" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="760.68" y="-409.62" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- DevisRecherche&#45;&#45;LigneDevis -->
+<g id="edge4" class="edge">
+<title>DevisRecherche&#45;&#45;LigneDevis</title>
+<path fill="none" stroke="#475569" d="M749.08,-316.31C787.49,-332.34 830.8,-350.42 867.99,-365.94"/>
+<polygon fill="#475569" stroke="#475569" points="748.93,-316.25 741.85,-317.63 737.86,-311.63 744.93,-310.25 748.93,-316.25"/>
+<text text-anchor="middle" x="805.5" y="-352.5" font-family="DejaVu Sans" font-size="10.00">detail</text>
+<text text-anchor="middle" x="848.01" y="-364.25" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="757.84" y="-308.31" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DevisRecherche&#45;&#45;OffreNegociation -->
+<g id="edge11" class="edge">
+<title>DevisRecherche&#45;&#45;OffreNegociation</title>
+<path fill="none" stroke="#475569" d="M737.86,-223.94C779.5,-201.34 828.61,-174.7 869.86,-152.32"/>
+<text text-anchor="middle" x="805.5" y="-202.5" font-family="DejaVu Sans" font-size="10.00">base devis</text>
+<text text-anchor="middle" x="857.96" y="-165.89" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="749.76" y="-205.36" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Commande -->
+<g id="node9" class="node">
+<title>Commande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1197,-207.5 1197,-236.5 1299,-236.5 1299,-207.5 1197,-207.5"/>
+<text text-anchor="start" x="1204" y="-219.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Commande</text>
+<text text-anchor="start" x="1204" y="-189.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="1204" y="-160.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="1196,-149 1196,-238 1300,-238 1300,-149 1196,-149"/>
+</g>
+<!-- DevisRecherche&#45;&#45;Commande -->
+<g id="edge13" class="edge">
+<title>DevisRecherche&#45;&#45;Commande</title>
+<path fill="none" stroke="#475569" d="M737.68,-273.71C819.89,-272.57 943.8,-267.53 1050,-249.5 1100.48,-240.93 1156.5,-224.28 1195.86,-211.36"/>
+<text text-anchor="middle" x="959" y="-271.5" font-family="DejaVu Sans" font-size="10.00">devis accepte</text>
+<text text-anchor="middle" x="1181.22" y="-222.48" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="755.65" y="-262.43" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- FilNegociation&#45;&#45;OffreNegociation -->
+<g id="edge8" class="edge">
+<title>FilNegociation&#45;&#45;OffreNegociation</title>
+<path fill="none" stroke="#475569" d="M722.86,-124.88C767.26,-121.03 823.41,-116.17 869.71,-112.15"/>
+<polygon fill="#475569" stroke="#475569" points="722.62,-124.9 716.99,-129.41 710.67,-125.94 716.3,-121.44 722.62,-124.9"/>
+<text text-anchor="middle" x="805.5" y="-123.5" font-family="DejaVu Sans" font-size="10.00">offres</text>
+<text text-anchor="middle" x="852.38" y="-119.64" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="727.99" y="-113.45" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- OffreNegociation&#45;&#45;OffreNegociation -->
+<g id="edge10" class="edge">
+<title>OffreNegociation&#45;&#45;OffreNegociation</title>
+<path fill="none" stroke="#475569" d="M934.18,-209.2C938.56,-222.35 946.83,-231 959,-231 971.17,-231 979.44,-222.35 983.82,-209.2"/>
+<text text-anchor="middle" x="959" y="-234" font-family="DejaVu Sans" font-size="10.00">contre offre</text>
+<text text-anchor="middle" x="985.36" y="-226.64" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="948.47" y="-220.7" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- OffreNegociation&#45;&#45;Commande -->
+<g id="edge12" class="edge">
+<title>OffreNegociation&#45;&#45;Commande</title>
+<path fill="none" stroke="#475569" d="M1048.06,-131.81C1096.5,-146.83 1154.91,-164.94 1195.86,-177.64"/>
+<text text-anchor="middle" x="1123" y="-168.5" font-family="DejaVu Sans" font-size="10.00">accord execute</text>
+<text text-anchor="middle" x="1176.05" y="-177.85" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="1067.88" y="-126.6" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+</g>
+</g>
+</svg>
+</div><p class="note">Un fil concerne exactement une annonce ou une demande de recherche {xor}. Les contre-offres restent dans le même fil. Une offre acceptée n’est exécutée qu’une fois ; une commande peut réunir plusieurs accords. Le montant accepté est figé sur les lignes correspondantes. Pour une vente confiée, le prix plancher exige le respect du mandat ou une nouvelle autorisation.</p></section><section id="v6"><h2>6. Échanges et modération</h2><div class="diagram"><svg width="1256pt" height="605pt"
+ viewBox="0.00 0.00 1256.00 604.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 586.5)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-586.5 1238,-586.5 1238,18 -18,18"/>
+<!-- Utilisateur -->
+<g id="node1" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="373.5,-299.5 373.5,-328.5 470.5,-328.5 470.5,-299.5 373.5,-299.5"/>
+<text text-anchor="start" x="380.5" y="-311.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="380.5" y="-281.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="380.5" y="-252.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="372,-241 372,-330 471,-330 471,-241 372,-241"/>
+</g>
+<!-- ParticipantConversation -->
+<g id="node3" class="node">
+<title>ParticipantConversation</title>
+<polygon fill="#e5edf6" stroke="transparent" points="655,-74.5 655,-103.5 901,-103.5 901,-74.5 655,-74.5"/>
+<text text-anchor="start" x="682.5" y="-86.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ParticipantConversation</text>
+<text text-anchor="start" x="662" y="-56.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="662" y="-41.3" font-family="DejaVu Sans" font-size="14.00">− dateEntree: DateTime</text>
+<text text-anchor="start" x="662" y="-26.3" font-family="DejaVu Sans" font-size="14.00">− dateDerniereLecture: DateTime</text>
+<text text-anchor="start" x="662" y="-11.3" font-family="DejaVu Sans" font-size="14.00">− role: String</text>
+<polygon fill="none" stroke="black" points="654,0 654,-105 902,-105 902,0 654,0"/>
+</g>
+<!-- Utilisateur&#45;&#45;ParticipantConversation -->
+<g id="edge2" class="edge">
+<title>Utilisateur&#45;&#45;ParticipantConversation</title>
+<path fill="none" stroke="#475569" d="M471.07,-252.18C496.01,-235.6 527.15,-215.69 556,-199.5 582.69,-184.52 594.83,-189.51 618,-169.5 639.55,-150.89 632.72,-135.42 654,-116.5 658.5,-112.5 663.29,-108.67 668.27,-105.02"/>
+<text text-anchor="middle" x="587" y="-202.5" font-family="DejaVu Sans" font-size="10.00">participation</text>
+<text text-anchor="middle" x="658.72" y="-120.09" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="481.53" y="-232.63" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- AdhesionGroupe -->
+<g id="node5" class="node">
+<title>AdhesionGroupe</title>
+<polygon fill="#e5edf6" stroke="transparent" points="678,-466.5 678,-495.5 879,-495.5 879,-466.5 678,-466.5"/>
+<text text-anchor="start" x="713.5" y="-478.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">AdhesionGroupe</text>
+<text text-anchor="start" x="685" y="-448.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="685" y="-433.3" font-family="DejaVu Sans" font-size="14.00">− role: String</text>
+<text text-anchor="start" x="685" y="-418.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="685" y="-403.3" font-family="DejaVu Sans" font-size="14.00">− dateAdhesion: DateTime</text>
+<polygon fill="none" stroke="black" points="676.5,-392 676.5,-497 879.5,-497 879.5,-392 676.5,-392"/>
+</g>
+<!-- Utilisateur&#45;&#45;AdhesionGroupe -->
+<g id="edge8" class="edge">
+<title>Utilisateur&#45;&#45;AdhesionGroupe</title>
+<path fill="none" stroke="#475569" d="M471.05,-307.27C523.67,-330.88 609.13,-369.2 676.37,-399.36"/>
+<text text-anchor="middle" x="587" y="-372.5" font-family="DejaVu Sans" font-size="10.00">membre</text>
+<text text-anchor="middle" x="656.37" y="-397.16" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="491.05" y="-304.48" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Message -->
+<g id="node6" class="node">
+<title>Message</title>
+<polygon fill="#e5edf6" stroke="transparent" points="691,-187.5 691,-216.5 866,-216.5 866,-187.5 691,-187.5"/>
+<text text-anchor="start" x="743.5" y="-199.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Message</text>
+<text text-anchor="start" x="698" y="-169.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="698" y="-154.3" font-family="DejaVu Sans" font-size="14.00">− texte: String</text>
+<text text-anchor="start" x="698" y="-139.3" font-family="DejaVu Sans" font-size="14.00">− dateEnvoi: DateTime</text>
+<polygon fill="none" stroke="black" points="689.5,-127.5 689.5,-217.5 866.5,-217.5 866.5,-127.5 689.5,-127.5"/>
+</g>
+<!-- Utilisateur&#45;&#45;Message -->
+<g id="edge4" class="edge">
+<title>Utilisateur&#45;&#45;Message</title>
+<path fill="none" stroke="#475569" d="M471.2,-265.15C496.31,-255.01 527.55,-242.94 556,-233.5 599.44,-219.09 648.45,-205.31 689.26,-194.51"/>
+<text text-anchor="middle" x="587" y="-236.5" font-family="DejaVu Sans" font-size="10.00">auteur</text>
+<text text-anchor="middle" x="673.93" y="-204.85" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="484.87" y="-248.05" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- BlocageUtilisateur -->
+<g id="node8" class="node">
+<title>BlocageUtilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="699,-339.5 699,-368.5 858,-368.5 858,-339.5 699,-339.5"/>
+<text text-anchor="start" x="706" y="-351.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">BlocageUtilisateur</text>
+<text text-anchor="start" x="706" y="-321.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="706" y="-306.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="697.5,-295 697.5,-370 858.5,-370 858.5,-295 697.5,-295"/>
+</g>
+<!-- Utilisateur&#45;&#45;BlocageUtilisateur -->
+<g id="edge9" class="edge">
+<title>Utilisateur&#45;&#45;BlocageUtilisateur</title>
+<path fill="none" stroke="#475569" d="M471.28,-287.59C510.94,-289.68 568.26,-293.61 618,-300.5 643.94,-304.09 672.02,-309.3 697.25,-314.47"/>
+<text text-anchor="middle" x="587" y="-303.5" font-family="DejaVu Sans" font-size="10.00">bloqueur</text>
+<text text-anchor="middle" x="677.81" y="-316.65" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="489.85" y="-277.65" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Utilisateur&#45;&#45;BlocageUtilisateur -->
+<g id="edge10" class="edge">
+<title>Utilisateur&#45;&#45;BlocageUtilisateur</title>
+<path fill="none" stroke="#475569" d="M471.1,-296.66C496.32,-302.11 527.69,-308.37 556,-312.5 602.7,-319.31 655.31,-324.19 697.48,-327.42"/>
+<text text-anchor="middle" x="587" y="-322.5" font-family="DejaVu Sans" font-size="10.00">bloque</text>
+<text text-anchor="middle" x="678.75" y="-331.92" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="490.59" y="-289.69" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- ActionModeration -->
+<g id="node9" class="node">
+<title>ActionModeration</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1055.5,-299.5 1055.5,-328.5 1210.5,-328.5 1210.5,-299.5 1055.5,-299.5"/>
+<text text-anchor="start" x="1062.5" y="-311.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">ActionModeration</text>
+<text text-anchor="start" x="1062.5" y="-281.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="1062.5" y="-266.3" font-family="DejaVu Sans" font-size="14.00">− type: String</text>
+<text text-anchor="start" x="1062.5" y="-251.3" font-family="DejaVu Sans" font-size="14.00">− motif: String</text>
+<text text-anchor="start" x="1062.5" y="-236.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="1054,-225 1054,-330 1211,-330 1211,-225 1054,-225"/>
+</g>
+<!-- Utilisateur&#45;&#45;ActionModeration -->
+<g id="edge11" class="edge">
+<title>Utilisateur&#45;&#45;ActionModeration</title>
+<path fill="none" stroke="#475569" d="M471.25,-282.24C518.08,-279.28 590.84,-275.14 654,-273.5 764.19,-270.65 791.78,-272.54 902,-273.5 952.61,-273.94 1009.48,-274.93 1053.96,-275.81"/>
+<text text-anchor="middle" x="778" y="-276.5" font-family="DejaVu Sans" font-size="10.00">moderateur</text>
+<text text-anchor="middle" x="1035.67" y="-281.41" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="488.81" y="-270.18" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Conversation -->
+<g id="node2" class="node">
+<title>Conversation</title>
+<polygon fill="#e5edf6" stroke="transparent" points="324.5,-172.5 324.5,-201.5 519.5,-201.5 519.5,-172.5 324.5,-172.5"/>
+<text text-anchor="start" x="369.5" y="-184.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Conversation</text>
+<text text-anchor="start" x="331.5" y="-154.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="331.5" y="-139.3" font-family="DejaVu Sans" font-size="14.00">− type: TypeConversation</text>
+<text text-anchor="start" x="331.5" y="-124.3" font-family="DejaVu Sans" font-size="14.00">− dateCreation: DateTime</text>
+<polygon fill="none" stroke="black" points="323,-112.5 323,-202.5 520,-202.5 520,-112.5 323,-112.5"/>
+</g>
+<!-- Conversation&#45;&#45;ParticipantConversation -->
+<g id="edge1" class="edge">
+<title>Conversation&#45;&#45;ParticipantConversation</title>
+<path fill="none" stroke="#475569" d="M532.1,-125.04C570.66,-113.62 614.25,-100.71 653.85,-88.98"/>
+<polygon fill="#475569" stroke="#475569" points="531.81,-125.12 527.2,-130.66 520.31,-128.53 524.92,-122.99 531.81,-125.12"/>
+<text text-anchor="middle" x="587" y="-120.5" font-family="DejaVu Sans" font-size="10.00">participants</text>
+<text text-anchor="middle" x="638.87" y="-99.73" font-family="DejaVu Sans" font-size="10.00">1..*</text>
+<text text-anchor="middle" x="535.29" y="-112.78" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Conversation&#45;&#45;Message -->
+<g id="edge3" class="edge">
+<title>Conversation&#45;&#45;Message</title>
+<path fill="none" stroke="#475569" d="M532.49,-155.69C560.4,-155.73 590.31,-156.2 618,-157.5 641.13,-158.59 666.08,-160.56 689.21,-162.73"/>
+<polygon fill="#475569" stroke="#475569" points="532.24,-155.69 526.25,-159.69 520.24,-155.7 526.24,-151.69 532.24,-155.69"/>
+<text text-anchor="middle" x="587" y="-160.5" font-family="DejaVu Sans" font-size="10.00">messages</text>
+<text text-anchor="middle" x="670.39" y="-166.98" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="538.36" y="-144.73" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- GroupeEchange -->
+<g id="node4" class="node">
+<title>GroupeEchange</title>
+<polygon fill="#e5edf6" stroke="transparent" points="2,-466.5 2,-495.5 141,-495.5 141,-466.5 2,-466.5"/>
+<text text-anchor="start" x="9.5" y="-478.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">GroupeEchange</text>
+<text text-anchor="start" x="9" y="-448.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="9" y="-433.3" font-family="DejaVu Sans" font-size="14.00">− nom: String</text>
+<text text-anchor="start" x="9" y="-418.3" font-family="DejaVu Sans" font-size="14.00">− visibilite: String</text>
+<text text-anchor="start" x="9" y="-403.3" font-family="DejaVu Sans" font-size="14.00">− regles: String</text>
+<polygon fill="none" stroke="black" points="0.5,-392 0.5,-497 141.5,-497 141.5,-392 0.5,-392"/>
+</g>
+<!-- GroupeEchange&#45;&#45;Conversation -->
+<g id="edge6" class="edge">
+<title>GroupeEchange&#45;&#45;Conversation</title>
+<path fill="none" stroke="#475569" d="M131.46,-391.96C181.76,-347.96 256.13,-283.95 323,-230.5 334.48,-221.32 346.91,-211.75 358.93,-202.67"/>
+<text text-anchor="middle" x="232.5" y="-353.5" font-family="DejaVu Sans" font-size="10.00">fil groupe</text>
+<text text-anchor="middle" x="349.58" y="-217.85" font-family="DejaVu Sans" font-size="10.00">1</text>
+<text text-anchor="middle" x="139.56" y="-371.17" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- GroupeEchange&#45;&#45;AdhesionGroupe -->
+<g id="edge7" class="edge">
+<title>GroupeEchange&#45;&#45;AdhesionGroupe</title>
+<path fill="none" stroke="#475569" d="M153.68,-444.5C283.24,-444.5 535.58,-444.5 676.21,-444.5"/>
+<polygon fill="#475569" stroke="#475569" points="153.53,-444.5 147.53,-448.5 141.53,-444.5 147.53,-440.5 153.53,-444.5"/>
+<text text-anchor="middle" x="421.5" y="-447.5" font-family="DejaVu Sans" font-size="10.00">adhesions</text>
+<text text-anchor="middle" x="658.08" y="-450.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="159.65" y="-433.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- GroupeEchange&#45;&#45;ActionModeration -->
+<g id="edge13" class="edge">
+<title>GroupeEchange&#45;&#45;ActionModeration</title>
+<path fill="none" stroke="#475569" d="M141.77,-470.47C288.88,-520.9 638.97,-617.95 902,-508.5 988.38,-472.56 1058.99,-386.54 1098.12,-330.22"/>
+<text text-anchor="middle" x="587" y="-560.5" font-family="DejaVu Sans" font-size="10.00">cible groupe</text>
+<text text-anchor="middle" x="1094.45" y="-347.38" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="161.62" y="-465.55" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- PieceJointeMessage -->
+<g id="node7" class="node">
+<title>PieceJointeMessage</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1046.5,-172.5 1046.5,-201.5 1219.5,-201.5 1219.5,-172.5 1046.5,-172.5"/>
+<text text-anchor="start" x="1053.5" y="-184.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">PieceJointeMessage</text>
+<text text-anchor="start" x="1053.5" y="-154.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="1053.5" y="-139.3" font-family="DejaVu Sans" font-size="14.00">− uriPrivee: String</text>
+<text text-anchor="start" x="1053.5" y="-124.3" font-family="DejaVu Sans" font-size="14.00">− typeMime: String</text>
+<polygon fill="none" stroke="black" points="1045,-112.5 1045,-202.5 1220,-202.5 1220,-112.5 1045,-112.5"/>
+</g>
+<!-- Message&#45;&#45;PieceJointeMessage -->
+<g id="edge5" class="edge">
+<title>Message&#45;&#45;PieceJointeMessage</title>
+<path fill="none" stroke="#475569" d="M878.62,-168.26C931.02,-166.03 994.65,-163.32 1044.97,-161.18"/>
+<polygon fill="#475569" stroke="#475569" points="878.58,-168.26 872.75,-172.51 866.59,-168.77 872.41,-164.52 878.58,-168.26"/>
+<text text-anchor="middle" x="973.5" y="-168.5" font-family="DejaVu Sans" font-size="10.00">pieces</text>
+<text text-anchor="middle" x="1027.22" y="-167.9" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="884.34" y="-157.06" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Message&#45;&#45;ActionModeration -->
+<g id="edge12" class="edge">
+<title>Message&#45;&#45;ActionModeration</title>
+<path fill="none" stroke="#475569" d="M866.6,-193.86C909.73,-204.85 962.36,-218.97 1009,-233.5 1023.56,-238.04 1038.96,-243.24 1053.75,-248.44"/>
+<text text-anchor="middle" x="973.5" y="-236.5" font-family="DejaVu Sans" font-size="10.00">cible message</text>
+<text text-anchor="middle" x="1033.84" y="-247.93" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="886.26" y="-187.67" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- SousCommande -->
+<g id="node10" class="node">
+<title>SousCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-171.5 1,-200.5 141,-200.5 141,-171.5 1,-171.5"/>
+<text text-anchor="start" x="8" y="-183.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SousCommande</text>
+<text text-anchor="start" x="8" y="-153.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-124.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="0,-113 0,-202 142,-202 142,-113 0,-113"/>
+</g>
+<!-- SousCommande&#45;&#45;Conversation -->
+<g id="edge14" class="edge">
+<title>SousCommande&#45;&#45;Conversation</title>
+<path fill="none" stroke="#475569" d="M142.1,-157.5C193.98,-157.5 265.31,-157.5 322.78,-157.5"/>
+<text text-anchor="middle" x="232.5" y="-160.5" font-family="DejaVu Sans" font-size="10.00">discussion commande</text>
+<text text-anchor="middle" x="304.66" y="-163.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="160.23" y="-146.55" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+</g>
+</svg>
+</div><p class="note">TypeConversation = DIRECT, COMMANDE, SUPPORT, GROUPE. Une conversation directe a exactement deux participants ; l’assistance devient visible lorsqu’elle rejoint un échange. Les membres actifs d’un groupe doivent être participants de son fil. Une action vise un message ou un groupe {xor}. Le statut de lecture est calculé avec la dernière lecture de chaque participant.</p></section><section id="v7"><h2>7. Support et audit</h2><div class="diagram"><svg width="902pt" height="1003pt"
+ viewBox="0.00 0.00 902.00 1003.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 985)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-18,18 -18,-985 884,-985 884,18 -18,18"/>
+<!-- Utilisateur -->
+<g id="node1" class="node">
+<title>Utilisateur</title>
+<polygon fill="#e5edf6" stroke="transparent" points="73,-478.5 73,-507.5 170,-507.5 170,-478.5 73,-478.5"/>
+<text text-anchor="start" x="80" y="-490.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Utilisateur</text>
+<text text-anchor="start" x="80" y="-460.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="80" y="-431.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="71.5,-420 71.5,-509 170.5,-509 170.5,-420 71.5,-420"/>
+</g>
+<!-- DossierSupport -->
+<g id="node7" class="node">
+<title>DossierSupport</title>
+<polygon fill="#e5edf6" stroke="transparent" points="416.5,-121.5 416.5,-150.5 623.5,-150.5 623.5,-121.5 416.5,-121.5"/>
+<text text-anchor="start" x="459.5" y="-133.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DossierSupport</text>
+<text text-anchor="start" x="423.5" y="-103.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="423.5" y="-88.3" font-family="DejaVu Sans" font-size="14.00">− objet: String</text>
+<text text-anchor="start" x="423.5" y="-73.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="423.5" y="-58.3" font-family="DejaVu Sans" font-size="14.00">− dateOuverture: DateTime</text>
+<polygon fill="none" stroke="black" points="415,-47 415,-152 624,-152 624,-47 415,-47"/>
+</g>
+<!-- Utilisateur&#45;&#45;DossierSupport -->
+<g id="edge1" class="edge">
+<title>Utilisateur&#45;&#45;DossierSupport</title>
+<path fill="none" stroke="#475569" d="M170.6,-422.72C193.2,-402.4 219.91,-377.1 242,-352.5 259.82,-332.66 257.22,-321.21 278,-304.5 316.44,-273.59 345.34,-294.55 379,-258.5 410.1,-225.19 385.95,-197.6 415,-162.5 417.95,-158.93 421.16,-155.52 424.56,-152.25"/>
+<text text-anchor="middle" x="328.5" y="-307.5" font-family="DejaVu Sans" font-size="10.00">demandeur</text>
+<text text-anchor="middle" x="417.45" y="-168.44" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="178.37" y="-401.79" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Litige -->
+<g id="node8" class="node">
+<title>Litige</title>
+<polygon fill="#e5edf6" stroke="transparent" points="444.5,-787.5 444.5,-816.5 594.5,-816.5 594.5,-787.5 444.5,-787.5"/>
+<text text-anchor="start" x="497" y="-799.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Litige</text>
+<text text-anchor="start" x="451.5" y="-769.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="451.5" y="-754.3" font-family="DejaVu Sans" font-size="14.00">− motif: String</text>
+<text text-anchor="start" x="451.5" y="-739.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<text text-anchor="start" x="451.5" y="-724.3" font-family="DejaVu Sans" font-size="14.00">− resolution: String</text>
+<polygon fill="none" stroke="black" points="443.5,-713 443.5,-818 595.5,-818 595.5,-713 443.5,-713"/>
+</g>
+<!-- Utilisateur&#45;&#45;Litige -->
+<g id="edge6" class="edge">
+<title>Utilisateur&#45;&#45;Litige</title>
+<path fill="none" stroke="#475569" d="M170.54,-506.94C227.47,-555.96 325.48,-638 415,-701.5 424.05,-707.92 433.74,-714.39 443.42,-720.64"/>
+<text text-anchor="middle" x="328.5" y="-673.5" font-family="DejaVu Sans" font-size="10.00">declarant</text>
+<text text-anchor="middle" x="423.61" y="-715.39" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="189.8" y="-509.81" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DemandeRetour -->
+<g id="node9" class="node">
+<title>DemandeRetour</title>
+<polygon fill="#e5edf6" stroke="transparent" points="445.5,-375.5 445.5,-404.5 593.5,-404.5 593.5,-375.5 445.5,-375.5"/>
+<text text-anchor="start" x="455.5" y="-387.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DemandeRetour</text>
+<text text-anchor="start" x="452.5" y="-357.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="452.5" y="-342.3" font-family="DejaVu Sans" font-size="14.00">− quantite: Integer</text>
+<text text-anchor="start" x="452.5" y="-327.3" font-family="DejaVu Sans" font-size="14.00">− motif: String</text>
+<text text-anchor="start" x="452.5" y="-312.3" font-family="DejaVu Sans" font-size="14.00">− statut: String</text>
+<polygon fill="none" stroke="black" points="444.5,-301 444.5,-406 594.5,-406 594.5,-301 444.5,-301"/>
+</g>
+<!-- Utilisateur&#45;&#45;DemandeRetour -->
+<g id="edge8" class="edge">
+<title>Utilisateur&#45;&#45;DemandeRetour</title>
+<path fill="none" stroke="#475569" d="M170.87,-451.5C222.63,-437.66 306.7,-414.97 379,-394.5 400.25,-388.48 423.27,-381.79 444.37,-375.58"/>
+<text text-anchor="middle" x="328.5" y="-425.5" font-family="DejaVu Sans" font-size="10.00">demandeur</text>
+<text text-anchor="middle" x="429.36" y="-386.3" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="186.19" y="-436.15" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Avis -->
+<g id="node10" class="node">
+<title>Avis</title>
+<polygon fill="#e5edf6" stroke="transparent" points="433.5,-248.5 433.5,-277.5 606.5,-277.5 606.5,-248.5 433.5,-248.5"/>
+<text text-anchor="start" x="503.5" y="-260.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Avis</text>
+<text text-anchor="start" x="440.5" y="-230.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="440.5" y="-215.3" font-family="DejaVu Sans" font-size="14.00">− note: Integer</text>
+<text text-anchor="start" x="440.5" y="-200.3" font-family="DejaVu Sans" font-size="14.00">− commentaire: String</text>
+<text text-anchor="start" x="440.5" y="-185.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="432,-174 432,-279 607,-279 607,-174 432,-174"/>
+</g>
+<!-- Utilisateur&#45;&#45;Avis -->
+<g id="edge10" class="edge">
+<title>Utilisateur&#45;&#45;Avis</title>
+<path fill="none" stroke="#475569" d="M170.77,-433.75C200.82,-415.79 240.63,-393.74 278,-378.5 321.13,-360.91 342.03,-378.84 379,-350.5 403.98,-331.35 392.89,-311.91 415,-289.5 420.17,-284.26 425.86,-279.27 431.83,-274.57"/>
+<text text-anchor="middle" x="328.5" y="-381.5" font-family="DejaVu Sans" font-size="10.00">auteur</text>
+<text text-anchor="middle" x="422.92" y="-289.97" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="182.07" y="-414.74" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- Notification -->
+<g id="node11" class="node">
+<title>Notification</title>
+<polygon fill="#e5edf6" stroke="transparent" points="450.5,-660.5 450.5,-689.5 588.5,-689.5 588.5,-660.5 450.5,-660.5"/>
+<text text-anchor="start" x="473" y="-672.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Notification</text>
+<text text-anchor="start" x="457.5" y="-642.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="457.5" y="-627.3" font-family="DejaVu Sans" font-size="14.00">− type: String</text>
+<text text-anchor="start" x="457.5" y="-612.3" font-family="DejaVu Sans" font-size="14.00">− contenu: String</text>
+<text text-anchor="start" x="457.5" y="-597.3" font-family="DejaVu Sans" font-size="14.00">− lue: Boolean</text>
+<text text-anchor="start" x="457.5" y="-582.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="449.5,-570.5 449.5,-690.5 589.5,-690.5 589.5,-570.5 449.5,-570.5"/>
+</g>
+<!-- Utilisateur&#45;&#45;Notification -->
+<g id="edge11" class="edge">
+<title>Utilisateur&#45;&#45;Notification</title>
+<path fill="none" stroke="#475569" d="M170.62,-484.85C240.51,-514.12 369.73,-568.22 449.49,-601.61"/>
+<text text-anchor="middle" x="328.5" y="-574.5" font-family="DejaVu Sans" font-size="10.00">destinataire</text>
+<text text-anchor="middle" x="429.51" y="-599.91" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="190.6" y="-481.56" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- JournalAudit -->
+<g id="node12" class="node">
+<title>JournalAudit</title>
+<polygon fill="#e5edf6" stroke="transparent" points="426.5,-518.5 426.5,-547.5 613.5,-547.5 613.5,-518.5 426.5,-518.5"/>
+<text text-anchor="start" x="471.5" y="-530.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">JournalAudit</text>
+<text text-anchor="start" x="433.5" y="-500.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="433.5" y="-485.3" font-family="DejaVu Sans" font-size="14.00">− action: String</text>
+<text text-anchor="start" x="433.5" y="-470.3" font-family="DejaVu Sans" font-size="14.00">− typeEntite: String</text>
+<text text-anchor="start" x="433.5" y="-455.3" font-family="DejaVu Sans" font-size="14.00">− identifiantEntite: UUID</text>
+<text text-anchor="start" x="433.5" y="-440.3" font-family="DejaVu Sans" font-size="14.00">− date: DateTime</text>
+<polygon fill="none" stroke="black" points="425,-428.5 425,-548.5 614,-548.5 614,-428.5 425,-428.5"/>
+</g>
+<!-- Utilisateur&#45;&#45;JournalAudit -->
+<g id="edge12" class="edge">
+<title>Utilisateur&#45;&#45;JournalAudit</title>
+<path fill="none" stroke="#475569" d="M170.62,-467.44C233.69,-471.26 345.07,-478 424.82,-482.83"/>
+<text text-anchor="middle" x="328.5" y="-483.5" font-family="DejaVu Sans" font-size="10.00">acteur</text>
+<text text-anchor="middle" x="406.21" y="-487.67" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="189.22" y="-457.6" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Commande -->
+<g id="node2" class="node">
+<title>Commande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="70,-169.5 70,-198.5 172,-198.5 172,-169.5 70,-169.5"/>
+<text text-anchor="start" x="77" y="-181.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Commande</text>
+<text text-anchor="start" x="77" y="-151.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="77" y="-122.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="69,-111 69,-200 173,-200 173,-111 69,-111"/>
+</g>
+<!-- Commande&#45;&#45;DossierSupport -->
+<g id="edge2" class="edge">
+<title>Commande&#45;&#45;DossierSupport</title>
+<path fill="none" stroke="#475569" d="M173.02,-148.29C233.89,-139.7 337.17,-125.11 414.99,-114.12"/>
+<text text-anchor="middle" x="328.5" y="-136.5" font-family="DejaVu Sans" font-size="10.00">contexte commande</text>
+<text text-anchor="middle" x="398.22" y="-122.52" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="189.79" y="-134.89" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- SousCommande -->
+<g id="node3" class="node">
+<title>SousCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="51,-779.5 51,-808.5 191,-808.5 191,-779.5 51,-779.5"/>
+<text text-anchor="start" x="58" y="-791.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">SousCommande</text>
+<text text-anchor="start" x="58" y="-761.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="58" y="-732.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="50,-721 50,-810 192,-810 192,-721 50,-721"/>
+</g>
+<!-- SousCommande&#45;&#45;Litige -->
+<g id="edge5" class="edge">
+<title>SousCommande&#45;&#45;Litige</title>
+<path fill="none" stroke="#475569" d="M192.43,-765.5C262.97,-765.5 371.16,-765.5 443.33,-765.5"/>
+<text text-anchor="middle" x="328.5" y="-768.5" font-family="DejaVu Sans" font-size="10.00">reclamation</text>
+<text text-anchor="middle" x="425.21" y="-771.45" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="210.56" y="-754.55" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- LigneCommande -->
+<g id="node4" class="node">
+<title>LigneCommande</title>
+<polygon fill="#e5edf6" stroke="transparent" points="49,-311.5 49,-340.5 194,-340.5 194,-311.5 49,-311.5"/>
+<text text-anchor="start" x="56" y="-323.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">LigneCommande</text>
+<text text-anchor="start" x="56" y="-293.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="56" y="-264.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="47.5,-253 47.5,-342 194.5,-342 194.5,-253 47.5,-253"/>
+</g>
+<!-- LigneCommande&#45;&#45;DemandeRetour -->
+<g id="edge7" class="edge">
+<title>LigneCommande&#45;&#45;DemandeRetour</title>
+<path fill="none" stroke="#475569" d="M194.72,-307.77C265.59,-317.78 372.82,-332.93 444.22,-343.01"/>
+<text text-anchor="middle" x="328.5" y="-337.5" font-family="DejaVu Sans" font-size="10.00">retours</text>
+<text text-anchor="middle" x="425.09" y="-346.34" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="213.85" y="-299.44" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- LigneCommande&#45;&#45;Avis -->
+<g id="edge9" class="edge">
+<title>LigneCommande&#45;&#45;Avis</title>
+<path fill="none" stroke="#475569" d="M194.86,-269.79C220.76,-260.98 250.35,-252.09 278,-246.5 328.41,-236.31 385.77,-231.29 431.83,-228.83"/>
+<text text-anchor="middle" x="328.5" y="-249.5" font-family="DejaVu Sans" font-size="10.00">evaluation</text>
+<text text-anchor="middle" x="414.22" y="-235.82" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+<text text-anchor="middle" x="209.35" y="-253.51" font-family="DejaVu Sans" font-size="10.00">1</text>
+</g>
+<!-- DemandeRecherche -->
+<g id="node5" class="node">
+<title>DemandeRecherche</title>
+<polygon fill="#e5edf6" stroke="transparent" points="36,-58.5 36,-87.5 207,-87.5 207,-58.5 36,-58.5"/>
+<text text-anchor="start" x="43" y="-70.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">DemandeRecherche</text>
+<text text-anchor="start" x="43" y="-40.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="43" y="-11.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="34.5,0 34.5,-89 207.5,-89 207.5,0 34.5,0"/>
+</g>
+<!-- DemandeRecherche&#45;&#45;DossierSupport -->
+<g id="edge3" class="edge">
+<title>DemandeRecherche&#45;&#45;DossierSupport</title>
+<path fill="none" stroke="#475569" d="M207.55,-56.37C268.33,-64.8 350.28,-76.17 414.79,-85.11"/>
+<text text-anchor="middle" x="328.5" y="-83.5" font-family="DejaVu Sans" font-size="10.00">contexte recherche</text>
+<text text-anchor="middle" x="395.68" y="-88.5" font-family="DejaVu Sans" font-size="10.00">0..*</text>
+<text text-anchor="middle" x="226.66" y="-47.98" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- Conversation -->
+<g id="node6" class="node">
+<title>Conversation</title>
+<polygon fill="#e5edf6" stroke="transparent" points="746.5,-113.5 746.5,-142.5 865.5,-142.5 865.5,-113.5 746.5,-113.5"/>
+<text text-anchor="start" x="753.5" y="-125.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">Conversation</text>
+<text text-anchor="start" x="753.5" y="-95.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="753.5" y="-66.3" font-family="DejaVu Sans" font-size="14.00">+ </text>
+<polygon fill="none" stroke="black" points="745,-55 745,-144 866,-144 866,-55 745,-55"/>
+</g>
+<!-- DossierSupport&#45;&#45;Conversation -->
+<g id="edge4" class="edge">
+<title>DossierSupport&#45;&#45;Conversation</title>
+<path fill="none" stroke="#475569" d="M624.24,-99.5C664.8,-99.5 709.87,-99.5 744.79,-99.5"/>
+<text text-anchor="middle" x="684.5" y="-102.5" font-family="DejaVu Sans" font-size="10.00">fil support</text>
+<text text-anchor="middle" x="726.67" y="-105.45" font-family="DejaVu Sans" font-size="10.00">1</text>
+<text text-anchor="middle" x="642.36" y="-88.55" font-family="DejaVu Sans" font-size="10.00">0..1</text>
+</g>
+<!-- EnregistrementIdempotence -->
+<g id="node13" class="node">
+<title>EnregistrementIdempotence</title>
+<polygon fill="#e5edf6" stroke="transparent" points="1,-936.5 1,-965.5 241,-965.5 241,-936.5 1,-936.5"/>
+<text text-anchor="start" x="8" y="-948.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">EnregistrementIdempotence</text>
+<text text-anchor="start" x="8" y="-918.3" font-family="DejaVu Sans" font-size="14.00">− id: UUID</text>
+<text text-anchor="start" x="8" y="-903.3" font-family="DejaVu Sans" font-size="14.00">− cle: String</text>
+<text text-anchor="start" x="8" y="-888.3" font-family="DejaVu Sans" font-size="14.00">− portee: String</text>
+<text text-anchor="start" x="8" y="-873.3" font-family="DejaVu Sans" font-size="14.00">− empreinteRequete: String</text>
+<text text-anchor="start" x="8" y="-858.3" font-family="DejaVu Sans" font-size="14.00">− resultat: JSON</text>
+<text text-anchor="start" x="8" y="-843.3" font-family="DejaVu Sans" font-size="14.00">− expiration: DateTime</text>
+<polygon fill="none" stroke="black" points="0,-832 0,-967 242,-967 242,-832 0,-832"/>
+</g>
+</g>
+</svg>
+</div><p class="note">Un dossier peut concerner le compte seul, une commande ou une demande de recherche ; les deux contextes optionnels sont exclusifs. JournalAudit accepte un acteur système sans utilisateur. L’idempotence utilise une clé unique dans sa portée et une empreinte de requête. Quantité retournée cumulée ≤ quantité achetée ; avis réservé à l’acheteur. Ces contraintes sont des propositions à valider.</p></section><details><summary>Source PlantUML complète et modifiable</summary><pre>@startuml Jema
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+class Utilisateur {
+  - id: UUID
+  - nom: String
+  - email: String
+  - motDePasseHache: String
+  - langue: String
+  + activer(): void
+}
+class Role {
+  - id: UUID
+  - nom: String
+}
+class Permission {
+  - id: UUID
+  - code: String
+}
+class AttributionRole {
+  - id: UUID
+  - dateAttribution: DateTime
+}
+class SessionUtilisateur {
+  - id: UUID
+  - expiration: DateTime
+  - revoquee: Boolean
+}
+class ProfilVendeur {
+  - id: UUID
+  - nomCommercial: String
+  - type: TypeVendeur
+  - statut: String
+}
+class DossierVerification {
+  - id: UUID
+  - statut: String
+  - dateSoumission: DateTime
+}
+class DestinationReversement {
+  - id: UUID
+  - operateur: Operateur
+  - numero: String
+  - verifiee: Boolean
+}
+class Categorie {
+  - id: UUID
+  - nom: String
+}
+class Annonce {
+  - id: UUID
+  - titre: String
+  - modele: ModeleVente
+  - prix: Decimal
+  - devise: CodeDevise
+  - statut: String
+  + publier(): void
+}
+class TraductionAnnonce {
+  - id: UUID
+  - langue: String
+  - titre: String
+  - description: String
+}
+class MediaAnnonce {
+  - id: UUID
+  - uriPrivee: String
+  - ordre: Integer
+}
+class VarianteAnnonce {
+  - id: UUID
+  - reference: String
+  - attributs: JSON
+  - prix: Decimal
+}
+class SoldeStock {
+  - id: UUID
+  - quantitePhysique: Integer
+  - quantiteReservee: Integer
+  + disponible(): Integer
+}
+class MouvementStock {
+  - id: UUID
+  - quantiteSignee: Integer
+  - motif: String
+  - date: DateTime
+}
+class ReservationStock {
+  - id: UUID
+  - quantite: Integer
+  - expiration: DateTime
+  - statut: String
+  + confirmer(): void
+  + liberer(): void
+}
+class LigneCommande {
+  - id: UUID
+  - libelleFige: String
+  - quantite: Integer
+  - prixUnitaireFige: Decimal
+  - devise: CodeDevise
+}
+class Panier {
+  - id: UUID
+  - dateModification: DateTime
+}
+class LignePanier {
+  - id: UUID
+  - quantite: Integer
+}
+class MandatVente {
+  - id: UUID
+  - dateDebut: DateTime
+  - dateFin: DateTime
+  - statut: String
+  - conditions: String
+}
+class ArticleConfie {
+  - id: UUID
+  - quantite: Integer
+  - prixPlancher: Decimal
+  - devise: CodeDevise
+}
+class Commande {
+  - id: UUID
+  - reference: String
+  - date: DateTime
+  - total: Decimal
+  - devise: CodeDevise
+  - tauxFige: Decimal
+  - statut: String
+  + calculerTotal(): Decimal
+}
+class SousCommande {
+  - id: UUID
+  - reference: String
+  - modele: ModeleVente
+  - total: Decimal
+  - fraisLivraison: Decimal
+  - statut: String
+}
+class EvenementStatutCommande {
+  - id: UUID
+  - date: DateTime
+  - ancienStatut: String
+  - nouveauStatut: String
+}
+class ReservationService {
+  - id: UUID
+  - debutDemande: DateTime
+  - debutConfirme: DateTime
+  - statut: String
+}
+class Expedition {
+  - id: UUID
+  - referenceSuivi: String
+  - adresseFigee: String
+  - statut: String
+}
+class Devise {
+  - id: UUID
+  - code: CodeDevise
+  - decimales: Integer
+}
+class TauxChange {
+  - id: UUID
+  - valeur: Decimal
+  - dateEffet: DateTime
+}
+class RegleCommission {
+  - id: UUID
+  - modele: ModeleVente
+  - taux: Decimal
+  - dateEffet: DateTime
+}
+class CommissionDue {
+  - id: UUID
+  - base: Decimal
+  - tauxFige: Decimal
+  - montant: Decimal
+  - statut: String
+}
+class TentativePaiement {
+  - id: UUID
+  - referenceUnique: String
+  - cleIdempotence: String
+  - montant: Decimal
+  - devise: CodeDevise
+  - operateur: Operateur
+  - statut: String
+  + confirmer(): void
+}
+class AffectationPaiement {
+  - id: UUID
+  - montant: Decimal
+  - devise: CodeDevise
+}
+class EvenementOperateur {
+  - id: UUID
+  - referenceExterne: String
+  - dateReception: DateTime
+  - authentifie: Boolean
+}
+class Remboursement {
+  - id: UUID
+  - montant: Decimal
+  - devise: CodeDevise
+  - statut: String
+}
+class ReversementVendeur {
+  - id: UUID
+  - montantNet: Decimal
+  - autorisation: String
+  - referenceOperateur: String
+  - statut: String
+}
+class EcritureGrandLivre {
+  - id: UUID
+  - date: DateTime
+  - compte: String
+  - sens: SensEcriture
+  - montant: Decimal
+  - devise: CodeDevise
+}
+class DemandeRecherche {
+  - id: UUID
+  - lieu: String
+  - delai: DateTime
+  - budget: Decimal
+  - devise: CodeDevise
+  - statut: String
+}
+class ArticleRecherche {
+  - id: UUID
+  - designation: String
+  - caracteristiques: String
+  - quantite: Integer
+}
+class DevisRecherche {
+  - id: UUID
+  - coutProduits: Decimal
+  - commission: Decimal
+  - frais: Decimal
+  - total: Decimal
+  - devise: CodeDevise
+  - validite: DateTime
+  - statut: String
+}
+class LigneDevis {
+  - id: UUID
+  - designation: String
+  - quantite: Integer
+  - coutUnitaire: Decimal
+}
+class FilNegociation {
+  - id: UUID
+  - statut: String
+}
+class OffreNegociation {
+  - id: UUID
+  - prix: Decimal
+  - quantite: Integer
+  - devise: CodeDevise
+  - frais: Decimal
+  - expiration: DateTime
+  - tauxFige: Decimal
+  - statut: String
+  + accepter(): void
+  + refuser(): void
+}
+class Conversation {
+  - id: UUID
+  - type: TypeConversation
+  - dateCreation: DateTime
+}
+class ParticipantConversation {
+  - id: UUID
+  - dateEntree: DateTime
+  - dateDerniereLecture: DateTime
+  - role: String
+}
+class GroupeEchange {
+  - id: UUID
+  - nom: String
+  - visibilite: String
+  - regles: String
+}
+class AdhesionGroupe {
+  - id: UUID
+  - role: String
+  - statut: String
+  - dateAdhesion: DateTime
+}
+class Message {
+  - id: UUID
+  - texte: String
+  - dateEnvoi: DateTime
+}
+class PieceJointeMessage {
+  - id: UUID
+  - uriPrivee: String
+  - typeMime: String
+}
+class BlocageUtilisateur {
+  - id: UUID
+  - date: DateTime
+}
+class ActionModeration {
+  - id: UUID
+  - type: String
+  - motif: String
+  - date: DateTime
+}
+class DossierSupport {
+  - id: UUID
+  - objet: String
+  - statut: String
+  - dateOuverture: DateTime
+}
+class Litige {
+  - id: UUID
+  - motif: String
+  - statut: String
+  - resolution: String
+}
+class DemandeRetour {
+  - id: UUID
+  - quantite: Integer
+  - motif: String
+  - statut: String
+}
+class Avis {
+  - id: UUID
+  - note: Integer
+  - commentaire: String
+  - date: DateTime
+}
+class Notification {
+  - id: UUID
+  - type: String
+  - contenu: String
+  - lue: Boolean
+  - date: DateTime
+}
+class JournalAudit {
+  - id: UUID
+  - action: String
+  - typeEntite: String
+  - identifiantEntite: UUID
+  - date: DateTime
+}
+class EnregistrementIdempotence {
+  - id: UUID
+  - cle: String
+  - portee: String
+  - empreinteRequete: String
+  - resultat: JSON
+  - expiration: DateTime
+}
+AffectationPaiement &quot;1&quot; -- &quot;0..*&quot; Remboursement : rembourse
+Annonce &quot;0..1&quot; -- &quot;0..*&quot; FilNegociation : objet annonce
+Annonce &quot;1&quot; *-- &quot;0..*&quot; MediaAnnonce : medias
+Annonce &quot;1&quot; *-- &quot;0..*&quot; TraductionAnnonce : traductions
+Annonce &quot;1&quot; *-- &quot;1..*&quot; VarianteAnnonce : variantes
+Annonce &quot;1&quot; -- &quot;0..*&quot; ArticleConfie : concerne
+ArticleConfie &quot;0..1&quot; -- &quot;0..*&quot; LigneCommande : execution
+ArticleRecherche &quot;0..1&quot; -- &quot;0..*&quot; LigneDevis : reponse
+Categorie &quot;0..1&quot; -- &quot;0..*&quot; Categorie : parent / enfants
+Categorie &quot;1&quot; -- &quot;0..*&quot; Annonce : classe
+Commande &quot;0..1&quot; -- &quot;0..*&quot; DossierSupport : contexte commande
+Commande &quot;1&quot; *-- &quot;1..*&quot; SousCommande : repartition
+Conversation &quot;1&quot; *-- &quot;0..*&quot; Message : messages
+Conversation &quot;1&quot; *-- &quot;1..*&quot; ParticipantConversation : participants
+DemandeRecherche &quot;0..1&quot; -- &quot;0..*&quot; DossierSupport : contexte recherche
+DemandeRecherche &quot;0..1&quot; -- &quot;0..*&quot; FilNegociation : objet recherche
+DemandeRecherche &quot;1&quot; *-- &quot;1..*&quot; ArticleRecherche : besoins
+DemandeRecherche &quot;1&quot; -- &quot;0..*&quot; DevisRecherche : propositions
+DestinationReversement &quot;1&quot; -- &quot;0..*&quot; ReversementVendeur : destination
+DevisRecherche &quot;0..1&quot; -- &quot;0..*&quot; OffreNegociation : base devis
+DevisRecherche &quot;0..1&quot; -- &quot;0..1&quot; Commande : devis accepte
+DevisRecherche &quot;1&quot; *-- &quot;1..*&quot; LigneDevis : detail
+Devise &quot;1&quot; -- &quot;0..*&quot; TauxChange : cible
+Devise &quot;1&quot; -- &quot;0..*&quot; TauxChange : source
+DossierSupport &quot;0..1&quot; -- &quot;1&quot; Conversation : fil support
+FilNegociation &quot;1&quot; *-- &quot;0..*&quot; OffreNegociation : offres
+GroupeEchange &quot;0..1&quot; -- &quot;0..*&quot; ActionModeration : cible groupe
+GroupeEchange &quot;0..1&quot; -- &quot;1&quot; Conversation : fil groupe
+GroupeEchange &quot;1&quot; *-- &quot;0..*&quot; AdhesionGroupe : adhesions
+LigneCommande &quot;1&quot; -- &quot;0..*&quot; DemandeRetour : retours
+LigneCommande &quot;1&quot; -- &quot;0..*&quot; ReservationService : prestation
+LigneCommande &quot;1&quot; -- &quot;0..*&quot; ReservationStock : reserve
+LigneCommande &quot;1&quot; -- &quot;0..1&quot; Avis : evaluation
+MandatVente &quot;1&quot; *-- &quot;1..*&quot; ArticleConfie : biens
+Message &quot;0..1&quot; -- &quot;0..*&quot; ActionModeration : cible message
+Message &quot;1&quot; *-- &quot;0..*&quot; PieceJointeMessage : pieces
+OffreNegociation &quot;0..*&quot; -- &quot;0..1&quot; Commande : accord execute
+OffreNegociation &quot;0..1&quot; -- &quot;0..*&quot; OffreNegociation : contre offre
+Panier &quot;1&quot; *-- &quot;0..*&quot; LignePanier : articles
+ProfilVendeur &quot;1&quot; -- &quot;0..*&quot; Annonce : publie
+ProfilVendeur &quot;1&quot; -- &quot;0..*&quot; DestinationReversement : beneficiaire
+ProfilVendeur &quot;1&quot; -- &quot;0..*&quot; DossierVerification : verification
+ProfilVendeur &quot;1&quot; -- &quot;0..*&quot; MandatVente : mandant
+ProfilVendeur &quot;1&quot; -- &quot;0..*&quot; SousCommande : vendeur
+RegleCommission &quot;1&quot; -- &quot;0..*&quot; CommissionDue : application
+Remboursement &quot;0..1&quot; -- &quot;0..*&quot; EcritureGrandLivre : remboursement
+ReversementVendeur &quot;0..1&quot; -- &quot;0..*&quot; EcritureGrandLivre : reversement
+Role &quot;0..*&quot; -- &quot;0..*&quot; Permission : autorise
+Role &quot;1&quot; -- &quot;0..*&quot; AttributionRole : attributions
+SousCommande &quot;0..1&quot; -- &quot;0..*&quot; Conversation : discussion commande
+SousCommande &quot;1&quot; *-- &quot;0..*&quot; EvenementStatutCommande : historique
+SousCommande &quot;1&quot; *-- &quot;1..*&quot; LigneCommande : lignes
+SousCommande &quot;1&quot; -- &quot;0..*&quot; AffectationPaiement : reglement
+SousCommande &quot;1&quot; -- &quot;0..*&quot; Expedition : livraisons
+SousCommande &quot;1&quot; -- &quot;0..*&quot; Litige : reclamation
+SousCommande &quot;1&quot; -- &quot;0..*&quot; ReversementVendeur : net vendeur
+SousCommande &quot;1&quot; -- &quot;0..1&quot; CommissionDue : commission
+TentativePaiement &quot;0..1&quot; -- &quot;0..*&quot; EcritureGrandLivre : paiement
+TentativePaiement &quot;1&quot; *-- &quot;1..*&quot; AffectationPaiement : affectations
+TentativePaiement &quot;1&quot; -- &quot;0..*&quot; EvenementOperateur : notifications
+Utilisateur &quot;0..1&quot; -- &quot;0..*&quot; JournalAudit : acteur
+Utilisateur &quot;1&quot; *-- &quot;0..*&quot; AttributionRole : roles
+Utilisateur &quot;1&quot; *-- &quot;0..*&quot; SessionUtilisateur : sessions
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; ActionModeration : moderateur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; AdhesionGroupe : membre
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Avis : auteur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; BlocageUtilisateur : bloque
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; BlocageUtilisateur : bloqueur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Commande : acheteur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; DemandeRecherche : demandeur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; DemandeRetour : demandeur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; DossierSupport : demandeur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Litige : declarant
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Message : auteur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Notification : destinataire
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; OffreNegociation : auteur
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; Panier : paniers
+Utilisateur &quot;1&quot; -- &quot;0..*&quot; ParticipantConversation : participation
+Utilisateur &quot;1&quot; -- &quot;0..1&quot; ProfilVendeur : exploite
+VarianteAnnonce &quot;0..1&quot; -- &quot;0..*&quot; LigneCommande : origine
+VarianteAnnonce &quot;1&quot; -- &quot;0..*&quot; LignePanier : selection
+VarianteAnnonce &quot;1&quot; -- &quot;0..*&quot; MouvementStock : historique
+VarianteAnnonce &quot;1&quot; -- &quot;0..*&quot; ReservationStock : reservations
+VarianteAnnonce &quot;1&quot; -- &quot;0..1&quot; SoldeStock : stock
+enum CodeDevise {
+ USD
+ CDF
+}
+enum Operateur {
+ MPESA
+ AIRTEL_MONEY
+ ORANGE_MONEY
+}
+enum ModeleVente {
+ MARKETPLACE_LIBRE
+ VENTE_CONFIEE
+ PRODUIT_JEMA
+ RECHERCHE_DEMANDE
+}
+enum TypeVendeur {
+ PARTICULIER
+ ENTREPRISE
+ JEMA
+}
+enum TypeConversation {
+ DIRECT
+ COMMANDE
+ SUPPORT
+ GROUPE
+}
+enum SensEcriture {
+ DEBIT
+ CREDIT
+}
+@enduml</pre></details><script>const source="@startuml Jema\nhide empty members\nskinparam classAttributeIconSize 0\nskinparam linetype ortho\nclass Utilisateur {\n  - id: UUID\n  - nom: String\n  - email: String\n  - motDePasseHache: String\n  - langue: String\n  + activer(): void\n}\nclass Role {\n  - id: UUID\n  - nom: String\n}\nclass Permission {\n  - id: UUID\n  - code: String\n}\nclass AttributionRole {\n  - id: UUID\n  - dateAttribution: DateTime\n}\nclass SessionUtilisateur {\n  - id: UUID\n  - expiration: DateTime\n  - revoquee: Boolean\n}\nclass ProfilVendeur {\n  - id: UUID\n  - nomCommercial: String\n  - type: TypeVendeur\n  - statut: String\n}\nclass DossierVerification {\n  - id: UUID\n  - statut: String\n  - dateSoumission: DateTime\n}\nclass DestinationReversement {\n  - id: UUID\n  - operateur: Operateur\n  - numero: String\n  - verifiee: Boolean\n}\nclass Categorie {\n  - id: UUID\n  - nom: String\n}\nclass Annonce {\n  - id: UUID\n  - titre: String\n  - modele: ModeleVente\n  - prix: Decimal\n  - devise: CodeDevise\n  - statut: String\n  + publier(): void\n}\nclass TraductionAnnonce {\n  - id: UUID\n  - langue: String\n  - titre: String\n  - description: String\n}\nclass MediaAnnonce {\n  - id: UUID\n  - uriPrivee: String\n  - ordre: Integer\n}\nclass VarianteAnnonce {\n  - id: UUID\n  - reference: String\n  - attributs: JSON\n  - prix: Decimal\n}\nclass SoldeStock {\n  - id: UUID\n  - quantitePhysique: Integer\n  - quantiteReservee: Integer\n  + disponible(): Integer\n}\nclass MouvementStock {\n  - id: UUID\n  - quantiteSignee: Integer\n  - motif: String\n  - date: DateTime\n}\nclass ReservationStock {\n  - id: UUID\n  - quantite: Integer\n  - expiration: DateTime\n  - statut: String\n  + confirmer(): void\n  + liberer(): void\n}\nclass LigneCommande {\n  - id: UUID\n  - libelleFige: String\n  - quantite: Integer\n  - prixUnitaireFige: Decimal\n  - devise: CodeDevise\n}\nclass Panier {\n  - id: UUID\n  - dateModification: DateTime\n}\nclass LignePanier {\n  - id: UUID\n  - quantite: Integer\n}\nclass MandatVente {\n  - id: UUID\n  - dateDebut: DateTime\n  - dateFin: DateTime\n  - statut: String\n  - conditions: String\n}\nclass ArticleConfie {\n  - id: UUID\n  - quantite: Integer\n  - prixPlancher: Decimal\n  - devise: CodeDevise\n}\nclass Commande {\n  - id: UUID\n  - reference: String\n  - date: DateTime\n  - total: Decimal\n  - devise: CodeDevise\n  - tauxFige: Decimal\n  - statut: String\n  + calculerTotal(): Decimal\n}\nclass SousCommande {\n  - id: UUID\n  - reference: String\n  - modele: ModeleVente\n  - total: Decimal\n  - fraisLivraison: Decimal\n  - statut: String\n}\nclass EvenementStatutCommande {\n  - id: UUID\n  - date: DateTime\n  - ancienStatut: String\n  - nouveauStatut: String\n}\nclass ReservationService {\n  - id: UUID\n  - debutDemande: DateTime\n  - debutConfirme: DateTime\n  - statut: String\n}\nclass Expedition {\n  - id: UUID\n  - referenceSuivi: String\n  - adresseFigee: String\n  - statut: String\n}\nclass Devise {\n  - id: UUID\n  - code: CodeDevise\n  - decimales: Integer\n}\nclass TauxChange {\n  - id: UUID\n  - valeur: Decimal\n  - dateEffet: DateTime\n}\nclass RegleCommission {\n  - id: UUID\n  - modele: ModeleVente\n  - taux: Decimal\n  - dateEffet: DateTime\n}\nclass CommissionDue {\n  - id: UUID\n  - base: Decimal\n  - tauxFige: Decimal\n  - montant: Decimal\n  - statut: String\n}\nclass TentativePaiement {\n  - id: UUID\n  - referenceUnique: String\n  - cleIdempotence: String\n  - montant: Decimal\n  - devise: CodeDevise\n  - operateur: Operateur\n  - statut: String\n  + confirmer(): void\n}\nclass AffectationPaiement {\n  - id: UUID\n  - montant: Decimal\n  - devise: CodeDevise\n}\nclass EvenementOperateur {\n  - id: UUID\n  - referenceExterne: String\n  - dateReception: DateTime\n  - authentifie: Boolean\n}\nclass Remboursement {\n  - id: UUID\n  - montant: Decimal\n  - devise: CodeDevise\n  - statut: String\n}\nclass ReversementVendeur {\n  - id: UUID\n  - montantNet: Decimal\n  - autorisation: String\n  - referenceOperateur: String\n  - statut: String\n}\nclass EcritureGrandLivre {\n  - id: UUID\n  - date: DateTime\n  - compte: String\n  - sens: SensEcriture\n  - montant: Decimal\n  - devise: CodeDevise\n}\nclass DemandeRecherche {\n  - id: UUID\n  - lieu: String\n  - delai: DateTime\n  - budget: Decimal\n  - devise: CodeDevise\n  - statut: String\n}\nclass ArticleRecherche {\n  - id: UUID\n  - designation: String\n  - caracteristiques: String\n  - quantite: Integer\n}\nclass DevisRecherche {\n  - id: UUID\n  - coutProduits: Decimal\n  - commission: Decimal\n  - frais: Decimal\n  - total: Decimal\n  - devise: CodeDevise\n  - validite: DateTime\n  - statut: String\n}\nclass LigneDevis {\n  - id: UUID\n  - designation: String\n  - quantite: Integer\n  - coutUnitaire: Decimal\n}\nclass FilNegociation {\n  - id: UUID\n  - statut: String\n}\nclass OffreNegociation {\n  - id: UUID\n  - prix: Decimal\n  - quantite: Integer\n  - devise: CodeDevise\n  - frais: Decimal\n  - expiration: DateTime\n  - tauxFige: Decimal\n  - statut: String\n  + accepter(): void\n  + refuser(): void\n}\nclass Conversation {\n  - id: UUID\n  - type: TypeConversation\n  - dateCreation: DateTime\n}\nclass ParticipantConversation {\n  - id: UUID\n  - dateEntree: DateTime\n  - dateDerniereLecture: DateTime\n  - role: String\n}\nclass GroupeEchange {\n  - id: UUID\n  - nom: String\n  - visibilite: String\n  - regles: String\n}\nclass AdhesionGroupe {\n  - id: UUID\n  - role: String\n  - statut: String\n  - dateAdhesion: DateTime\n}\nclass Message {\n  - id: UUID\n  - texte: String\n  - dateEnvoi: DateTime\n}\nclass PieceJointeMessage {\n  - id: UUID\n  - uriPrivee: String\n  - typeMime: String\n}\nclass BlocageUtilisateur {\n  - id: UUID\n  - date: DateTime\n}\nclass ActionModeration {\n  - id: UUID\n  - type: String\n  - motif: String\n  - date: DateTime\n}\nclass DossierSupport {\n  - id: UUID\n  - objet: String\n  - statut: String\n  - dateOuverture: DateTime\n}\nclass Litige {\n  - id: UUID\n  - motif: String\n  - statut: String\n  - resolution: String\n}\nclass DemandeRetour {\n  - id: UUID\n  - quantite: Integer\n  - motif: String\n  - statut: String\n}\nclass Avis {\n  - id: UUID\n  - note: Integer\n  - commentaire: String\n  - date: DateTime\n}\nclass Notification {\n  - id: UUID\n  - type: String\n  - contenu: String\n  - lue: Boolean\n  - date: DateTime\n}\nclass JournalAudit {\n  - id: UUID\n  - action: String\n  - typeEntite: String\n  - identifiantEntite: UUID\n  - date: DateTime\n}\nclass EnregistrementIdempotence {\n  - id: UUID\n  - cle: String\n  - portee: String\n  - empreinteRequete: String\n  - resultat: JSON\n  - expiration: DateTime\n}\nAffectationPaiement \"1\" -- \"0..*\" Remboursement : rembourse\nAnnonce \"0..1\" -- \"0..*\" FilNegociation : objet annonce\nAnnonce \"1\" *-- \"0..*\" MediaAnnonce : medias\nAnnonce \"1\" *-- \"0..*\" TraductionAnnonce : traductions\nAnnonce \"1\" *-- \"1..*\" VarianteAnnonce : variantes\nAnnonce \"1\" -- \"0..*\" ArticleConfie : concerne\nArticleConfie \"0..1\" -- \"0..*\" LigneCommande : execution\nArticleRecherche \"0..1\" -- \"0..*\" LigneDevis : reponse\nCategorie \"0..1\" -- \"0..*\" Categorie : parent / enfants\nCategorie \"1\" -- \"0..*\" Annonce : classe\nCommande \"0..1\" -- \"0..*\" DossierSupport : contexte commande\nCommande \"1\" *-- \"1..*\" SousCommande : repartition\nConversation \"1\" *-- \"0..*\" Message : messages\nConversation \"1\" *-- \"1..*\" ParticipantConversation : participants\nDemandeRecherche \"0..1\" -- \"0..*\" DossierSupport : contexte recherche\nDemandeRecherche \"0..1\" -- \"0..*\" FilNegociation : objet recherche\nDemandeRecherche \"1\" *-- \"1..*\" ArticleRecherche : besoins\nDemandeRecherche \"1\" -- \"0..*\" DevisRecherche : propositions\nDestinationReversement \"1\" -- \"0..*\" ReversementVendeur : destination\nDevisRecherche \"0..1\" -- \"0..*\" OffreNegociation : base devis\nDevisRecherche \"0..1\" -- \"0..1\" Commande : devis accepte\nDevisRecherche \"1\" *-- \"1..*\" LigneDevis : detail\nDevise \"1\" -- \"0..*\" TauxChange : cible\nDevise \"1\" -- \"0..*\" TauxChange : source\nDossierSupport \"0..1\" -- \"1\" Conversation : fil support\nFilNegociation \"1\" *-- \"0..*\" OffreNegociation : offres\nGroupeEchange \"0..1\" -- \"0..*\" ActionModeration : cible groupe\nGroupeEchange \"0..1\" -- \"1\" Conversation : fil groupe\nGroupeEchange \"1\" *-- \"0..*\" AdhesionGroupe : adhesions\nLigneCommande \"1\" -- \"0..*\" DemandeRetour : retours\nLigneCommande \"1\" -- \"0..*\" ReservationService : prestation\nLigneCommande \"1\" -- \"0..*\" ReservationStock : reserve\nLigneCommande \"1\" -- \"0..1\" Avis : evaluation\nMandatVente \"1\" *-- \"1..*\" ArticleConfie : biens\nMessage \"0..1\" -- \"0..*\" ActionModeration : cible message\nMessage \"1\" *-- \"0..*\" PieceJointeMessage : pieces\nOffreNegociation \"0..*\" -- \"0..1\" Commande : accord execute\nOffreNegociation \"0..1\" -- \"0..*\" OffreNegociation : contre offre\nPanier \"1\" *-- \"0..*\" LignePanier : articles\nProfilVendeur \"1\" -- \"0..*\" Annonce : publie\nProfilVendeur \"1\" -- \"0..*\" DestinationReversement : beneficiaire\nProfilVendeur \"1\" -- \"0..*\" DossierVerification : verification\nProfilVendeur \"1\" -- \"0..*\" MandatVente : mandant\nProfilVendeur \"1\" -- \"0..*\" SousCommande : vendeur\nRegleCommission \"1\" -- \"0..*\" CommissionDue : application\nRemboursement \"0..1\" -- \"0..*\" EcritureGrandLivre : remboursement\nReversementVendeur \"0..1\" -- \"0..*\" EcritureGrandLivre : reversement\nRole \"0..*\" -- \"0..*\" Permission : autorise\nRole \"1\" -- \"0..*\" AttributionRole : attributions\nSousCommande \"0..1\" -- \"0..*\" Conversation : discussion commande\nSousCommande \"1\" *-- \"0..*\" EvenementStatutCommande : historique\nSousCommande \"1\" *-- \"1..*\" LigneCommande : lignes\nSousCommande \"1\" -- \"0..*\" AffectationPaiement : reglement\nSousCommande \"1\" -- \"0..*\" Expedition : livraisons\nSousCommande \"1\" -- \"0..*\" Litige : reclamation\nSousCommande \"1\" -- \"0..*\" ReversementVendeur : net vendeur\nSousCommande \"1\" -- \"0..1\" CommissionDue : commission\nTentativePaiement \"0..1\" -- \"0..*\" EcritureGrandLivre : paiement\nTentativePaiement \"1\" *-- \"1..*\" AffectationPaiement : affectations\nTentativePaiement \"1\" -- \"0..*\" EvenementOperateur : notifications\nUtilisateur \"0..1\" -- \"0..*\" JournalAudit : acteur\nUtilisateur \"1\" *-- \"0..*\" AttributionRole : roles\nUtilisateur \"1\" *-- \"0..*\" SessionUtilisateur : sessions\nUtilisateur \"1\" -- \"0..*\" ActionModeration : moderateur\nUtilisateur \"1\" -- \"0..*\" AdhesionGroupe : membre\nUtilisateur \"1\" -- \"0..*\" Avis : auteur\nUtilisateur \"1\" -- \"0..*\" BlocageUtilisateur : bloque\nUtilisateur \"1\" -- \"0..*\" BlocageUtilisateur : bloqueur\nUtilisateur \"1\" -- \"0..*\" Commande : acheteur\nUtilisateur \"1\" -- \"0..*\" DemandeRecherche : demandeur\nUtilisateur \"1\" -- \"0..*\" DemandeRetour : demandeur\nUtilisateur \"1\" -- \"0..*\" DossierSupport : demandeur\nUtilisateur \"1\" -- \"0..*\" Litige : declarant\nUtilisateur \"1\" -- \"0..*\" Message : auteur\nUtilisateur \"1\" -- \"0..*\" Notification : destinataire\nUtilisateur \"1\" -- \"0..*\" OffreNegociation : auteur\nUtilisateur \"1\" -- \"0..*\" Panier : paniers\nUtilisateur \"1\" -- \"0..*\" ParticipantConversation : participation\nUtilisateur \"1\" -- \"0..1\" ProfilVendeur : exploite\nVarianteAnnonce \"0..1\" -- \"0..*\" LigneCommande : origine\nVarianteAnnonce \"1\" -- \"0..*\" LignePanier : selection\nVarianteAnnonce \"1\" -- \"0..*\" MouvementStock : historique\nVarianteAnnonce \"1\" -- \"0..*\" ReservationStock : reservations\nVarianteAnnonce \"1\" -- \"0..1\" SoldeStock : stock\nenum CodeDevise {\n USD\n CDF\n}\nenum Operateur {\n MPESA\n AIRTEL_MONEY\n ORANGE_MONEY\n}\nenum ModeleVente {\n MARKETPLACE_LIBRE\n VENTE_CONFIEE\n PRODUIT_JEMA\n RECHERCHE_DEMANDE\n}\nenum TypeVendeur {\n PARTICULIER\n ENTREPRISE\n JEMA\n}\nenum TypeConversation {\n DIRECT\n COMMANDE\n SUPPORT\n GROUPE\n}\nenum SensEcriture {\n DEBIT\n CREDIT\n}\n@enduml";function downloadSource(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([source],{type:"text/plain;charset=utf-8"}));a.download="Jema_Diagramme_Classes.puml";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}</script></html>

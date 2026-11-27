@@ -26,8 +26,9 @@ La plateforme prend également en charge les biens, les services, les paniers et
 
 ## Architecture technique
 
-- **Application web prévue :** Next.js et TypeScript, sous forme de PWA responsive.
+- **Application web :** Next.js et TypeScript, avec une interface responsive.
 - **API :** NestJS et TypeScript sur Node.js, en monolithe modulaire.
+- **Interface V1 :** accueil, inscription, vérification, connexion et espace de compte reliés à l’API.
 - **Données :** PostgreSQL 18 avec SQL versionné et requêtes paramétrées via le pilote `pg`.
 - **Opérations sensibles :** transactions PostgreSQL pour les changements financiers et de stock.
 - **Stockage de secrets :** variables locales dans `apps/api/.env`; ne jamais publier ce fichier ni des données de paiement.
@@ -38,7 +39,8 @@ Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décis
 ## Structure du dépôt
 
 ```text
-apps/api/       API NestJS (configuration, PostgreSQL, disponibilité)
+apps/api/       API NestJS (configuration, PostgreSQL, disponibilité, comptes)
+apps/web/       interface Next.js (accueil et parcours d’authentification)
 database/       schéma initial et documentation de base
 docs/           architecture, décisions et exigences produit
 ```
@@ -70,12 +72,21 @@ Prérequis : Node.js 26 (version indiquée par `.nvmrc`) et PostgreSQL 18. NestJ
    npm run dev:api
    ```
 
+5. Dans un second terminal, configure l’adresse de l’API pour l’interface et lance le front-end :
+
+   ```powershell
+   Copy-Item apps/web/.env.example apps/web/.env.local
+   npm run dev:web
+   ```
+
+   Ouvre ensuite `http://127.0.0.1:3000`. L’API doit rester démarrée dans l’autre terminal. `127.0.0.1` est utilisé sur les deux services pour le partage sécurisé des cookies de session en développement.
+
 Routes de disponibilité :
 
 - `GET http://127.0.0.1:3001/api/v1/health/live`
 - `GET http://127.0.0.1:3001/api/v1/health/ready` — vérifie aussi PostgreSQL.
 
-Pour compiler l’API : `npm run build:api`.
+Pour compiler les applications : `npm run build:api` et `npm run build:web`.
 
 ## Paiements et responsabilités
 
