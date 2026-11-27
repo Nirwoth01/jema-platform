@@ -74,6 +74,17 @@ Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `c
 
 Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un vendeur non vérifié ne sont pas visibles dans ce parcours public.
 
+## Messagerie directe
+
+La messagerie exige une session et la protection CSRF pour ses écritures. Un acheteur peut initier un échange depuis une annonce publiée; les participants peuvent ensuite consulter l’historique et envoyer du texte. Les conversations directes sont limitées aux deux utilisateurs concernés, et les comptes qui se sont bloqués mutuellement ne peuvent pas échanger. Une limite de 20 messages par minute et par expéditeur est appliquée. Les pièces jointes, notifications SMS/e-mail, conversations de commande et outils de signalement viendront dans des étapes ultérieures.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `POST` | `/api/v1/messaging/listings/:listingId` | Ouvre ou reprend la conversation avec le vendeur et envoie le premier message (`{ "body": "…" }`). |
+| `GET` | `/api/v1/messaging/conversations` | Liste les conversations directes et le nombre de messages non lus. |
+| `GET` | `/api/v1/messaging/conversations/:conversationId` | Marque la conversation comme lue et retourne ses 100 derniers messages. |
+| `POST` | `/api/v1/messaging/conversations/:conversationId/messages` | Envoie un message texte de 1 à 4 000 caractères. |
+
 ## Espace vendeur
 
 Les routes vendeur exigent une session active et la protection CSRF. Chaque opération vérifie que l’espace vendeur ou l’annonce appartient à l’utilisateur courant.

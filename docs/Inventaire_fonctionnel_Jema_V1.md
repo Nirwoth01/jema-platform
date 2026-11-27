@@ -28,7 +28,7 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 13. **Commissions et reversements** — règles configurables par modèle/catégorie, calcul figé par commande, suivi des sommes dues, paiements vendeurs, échecs et rapprochement.
 14. **Remboursements et retours** — demandes de retour, remboursements partiels ou complets, décision, motif, statut et référence opérateur.
 15. **Monnaies et taux** — USD et CDF, historique des taux, règle commerciale initiale de Jema de 1 USD = 2 300 CDF et taux figé dans chaque devis/commande.
-16. **Messagerie** — conversations directes, conversations liées à une commande ou une demande, support, messages texte et pièces jointes privées.
+16. **Messagerie** — conversations directes acheteur-vendeur avec messages texte depuis les annonces publiées en place; conversations liées à une commande ou demande, support, pièces jointes privées et signalements à construire.
 17. **Groupes d’échange** — groupes publics ou privés, adhésions, rôles de modération, règles, signalements, blocage et départ.
 18. **Notifications** — notifications dans l’application et préférences par canal/langue ; l’envoi SMS, e-mail ou push sera réalisé par des adaptateurs du back-end.
 19. **Avis et confiance** — avis liés à une ligne de commande terminée, signalements d’utilisateurs, annonces, messages ou groupes et actions de modération.

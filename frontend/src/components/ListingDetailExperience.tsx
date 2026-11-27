@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ApiError, apiRequest, apiUrl } from '@/lib/api';
 import { Brand } from './Brand';
 import { Icon } from './Icon';
@@ -23,6 +24,7 @@ type ListingDetail = {
   sellerName: string;
   sellerDescription: string | null;
   sellerSlug: string;
+  sellerType: 'merchant' | 'platform';
   publishedAt: string | null;
   media: { id: string; altText: string | null; sortOrder: number }[];
 };
@@ -41,10 +43,15 @@ const conditionLabels: Record<NonNullable<ListingDetail['conditionCode']>, strin
 };
 
 export function ListingDetailExperience({ slug }: Props) {
+  const router = useRouter();
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+  const [inquiry, setInquiry] = useState('');
+  const [inquiryBusy, setInquiryBusy] = useState(false);
+  const [inquiryError, setInquiryError] = useState('');
+  const [loginRequired, setLoginRequired] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,6 +64,28 @@ export function ListingDetailExperience({ slug }: Props) {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [slug]);
+
+  async function contactSeller(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!listing || !inquiry.trim()) return;
+    setInquiryBusy(true);
+    setInquiryError('');
+    setLoginRequired(false);
+    try {
+      const result = await apiRequest<{ conversationId: string }>(`/messaging/listings/${listing.id}`, {
+        method: 'POST', body: JSON.stringify({ body: inquiry.trim() }),
+      });
+      router.push(`/mon-espace/messages/${result.conversationId}`);
+    } catch (requestError) {
+      if (requestError instanceof ApiError && requestError.status === 401) {
+        setLoginRequired(true);
+      } else {
+        setInquiryError(requestError instanceof Error ? requestError.message : 'Votre message n’a pas pu être envoyé.');
+      }
+    } finally {
+      setInquiryBusy(false);
+    }
+  }
 
   return (
     <main className="listing-detail-page">
@@ -94,6 +123,16 @@ export function ListingDetailExperience({ slug }: Props) {
                 <div><span>PROPOSÉ PAR</span><strong>{listing.sellerName}</strong>{listing.sellerDescription && <p>{listing.sellerDescription}</p>}</div>
                 <span className="listing-seller-verified"><Icon name="check" /> Vérifié</span>
               </section>
+              {listing.sellerType === 'merchant' && <section className="listing-contact-box">
+                <div><span>UNE QUESTION ?</span><h2>Écrivez à {listing.sellerName}.</h2><p>Votre message ouvrira une conversation privée au sujet de cette annonce.</p></div>
+                <form onSubmit={(event) => void contactSeller(event)}>
+                  <label className="sr-only" htmlFor="listing-inquiry">Votre message au vendeur</label>
+                  <textarea id="listing-inquiry" value={inquiry} onChange={(event) => setInquiry(event.target.value)} minLength={5} maxLength={4000} rows={3} required placeholder="Bonjour, je souhaite en savoir plus sur cette annonce…" />
+                  {inquiryError && <small className="listing-contact-error" role="alert">{inquiryError}</small>}
+                  {loginRequired && <small className="listing-contact-login">Connectez-vous pour envoyer votre message. <Link href="/connexion">Se connecter</Link></small>}
+                  <button className="button button-primary" type="submit" disabled={inquiryBusy || inquiry.trim().length < 5}>{inquiryBusy ? 'Envoi…' : 'Contacter le vendeur'} <Icon name="arrow-up-right" /></button>
+                </form>
+              </section>}
               {listing.publishedAt && <small className="listing-detail-date">Publié le {new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(listing.publishedAt))}</small>}
             </section>
           </div>
