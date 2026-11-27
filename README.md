@@ -2,7 +2,7 @@
 
 **Marketplace et plateforme e-commerce conçues pour la République démocratique du Congo.** Jema réunit vendeurs, clients et équipe Jema dans un même espace pour publier, rechercher, négocier, acheter et vendre des biens et des services.
 
-> **État du projet :** les fondations, l’authentification, le catalogue public avec photos, l’espace vendeur, la révision protégée et la messagerie directe acheteur-vendeur sont en place. Le dépôt de justificatifs, l’envoi des codes SMS/e-mail, les commandes et les intégrations de paiement restent à construire.
+> **État du projet :** les fondations, l’authentification, le catalogue public avec photos, l’espace vendeur, la révision protégée, la messagerie directe acheteur-vendeur et le panier sont en place. Le dépôt de justificatifs, l’envoi des codes SMS/e-mail, le checkout, les commandes et les intégrations de paiement restent à construire.
 
 ## Vision produit
 
@@ -28,7 +28,7 @@ La plateforme prend également en charge les biens, les services, les paniers et
 
 - **Application web :** Next.js et TypeScript, avec une interface responsive.
 - **API :** NestJS et TypeScript sur Node.js, en monolithe modulaire.
-- **Interface V1 :** accueil, inscription, vérification, connexion, catalogue public, création d’espace vendeur, gestion des annonces et échanges privés reliés à l’API.
+- **Interface V1 :** accueil, inscription, vérification, connexion, catalogue public, panier, création d’espace vendeur, gestion des annonces et échanges privés reliés à l’API.
 - **Données :** PostgreSQL 18 avec SQL versionné et requêtes paramétrées via le pilote `pg`.
 - **Opérations sensibles :** transactions PostgreSQL pour les changements financiers et de stock.
 - **Stockage de secrets :** variables locales dans `backend/.env`; ne jamais publier ce fichier ni des données de paiement.
@@ -39,8 +39,8 @@ Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décis
 ## Structure du dépôt
 
 ```text
-backend/        API NestJS (configuration, PostgreSQL, comptes, catalogue, messagerie, vendeurs et révision)
-frontend/       interface Next.js (accueil, authentification, catalogue, messagerie et espace vendeur)
+backend/        API NestJS (configuration, PostgreSQL, comptes, catalogue, panier, messagerie, vendeurs et révision)
+frontend/       interface Next.js (accueil, authentification, catalogue, panier, messagerie et espace vendeur)
 database/       schéma initial et documentation de base
 docs/           architecture, décisions et exigences produit
 ```

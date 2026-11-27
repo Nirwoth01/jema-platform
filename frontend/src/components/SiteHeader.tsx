@@ -27,11 +27,13 @@ export function SiteHeader() {
           <Link href="/#comment-ca-marche" onClick={() => setMenuOpen(false)}>Comment ça marche</Link>
           <Link href="/#echanges" onClick={() => setMenuOpen(false)}>Les échanges</Link>
           <div className="mobile-nav-actions">
+            <Link className="button button-quiet" href="/panier">Mon panier</Link>
             <Link className="button button-quiet" href="/connexion">Se connecter</Link>
             <Link className="button button-primary" href="/inscription">Rejoindre Jema <Icon name="arrow-up-right" /></Link>
           </div>
         </nav>
         <div className="header-actions">
+          <Link className="header-login" href="/panier">Panier</Link>
           <Link className="header-login" href="/connexion">Connexion</Link>
           <Link className="button button-primary header-join" href="/inscription">Rejoindre Jema <Icon name="arrow-up-right" /></Link>
         </div>

@@ -87,6 +87,14 @@ export class CatalogService {
       sellerDescription: string | null;
       sellerSlug: string;
       sellerType: 'merchant' | 'platform';
+      saleModel: 'marketplace' | 'consignment' | 'jema_owned';
+      variants: {
+        id: string;
+        label: string;
+        attributes: Record<string, unknown>;
+        priceOverride: string | null;
+        currencyCode: 'CDF' | 'USD' | null;
+      }[];
       publishedAt: Date | null;
       media: { id: string; altText: string | null; sortOrder: number }[];
     }>(
@@ -98,6 +106,11 @@ export class CatalogService {
         '       l.service_duration_minutes AS "serviceDurationMinutes", location.name AS "locationName",',
         '       s.display_name AS "sellerName", s.description AS "sellerDescription", s.slug AS "sellerSlug",',
         '       s.seller_type AS "sellerType",',
+        '       l.sale_model AS "saleModel",',
+        `       COALESCE((SELECT json_agg(json_build_object('id', variant.id, 'label', variant.label,
+                    'attributes', variant.attributes, 'priceOverride', variant.price_override::text,
+                    'currencyCode', variant.currency_code) ORDER BY variant.created_at, variant.id)
+                  FROM listing_variants variant WHERE variant.listing_id = l.id AND variant.is_active), '[]'::json) AS variants,`,
         '       l.published_at AS "publishedAt",',
         `       COALESCE((SELECT json_agg(json_build_object('id', fa.id, 'altText', lm.alt_text, 'sortOrder', lm.sort_order) ORDER BY lm.sort_order)
                   FROM listing_media lm JOIN file_assets fa ON fa.id = lm.file_asset_id

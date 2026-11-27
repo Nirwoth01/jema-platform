@@ -20,7 +20,7 @@ Jema est une plateforme de commerce en ligne pour la RDC. Elle réunit une marke
 5. **Stock** — quantités disponibles, mouvements traçables, réservations temporaires au checkout, annulation ou expiration des réservations.
 6. **Modèles de vente** — annonce libre par un vendeur, vente confiée à Jema, produit appartenant à Jema, recherche de produits pour un client.
 7. **Mandats de vente confiée** — vendeur mandant, produits confiés, quantités, prix plancher, conditions et commissions convenues.
-8. **Panier et e-commerce** — panier, recalcul du prix au checkout, une commande client et des sous-commandes par vendeur et modèle de vente.
+8. **Panier et e-commerce** — panier multi-vendeur à devise unique, sélection de variantes, quantités et sous-total courant en place; recalcul final, checkout, commande client et sous-commandes restent à construire.
 9. **Commandes et exécution** — instantané des prix et conditions acceptés, états d’avancement, livraison par sous-commande, suivi et créneaux de services.
 10. **Marchandage** — offres structurées liées à une annonce ou une demande, contre-offres, acceptation, refus, expiration et historique.
 11. **Recherche à la demande** — demandes multi-produits, caractéristiques, budget, zone et délai ; devis détaillés de Jema, négociation et conversion en commande.

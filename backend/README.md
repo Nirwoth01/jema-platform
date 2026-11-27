@@ -74,6 +74,17 @@ Paramètres des annonces : `q`, `category` (slug), `type`, `location` (slug), `c
 
 Les annonces en brouillon, en attente de revue, suspendues ou rattachées à un vendeur non vérifié ne sont pas visibles dans ce parcours public.
 
+## Panier
+
+Le panier est réservé aux comptes connectés. Il accepte les biens publiés des parcours marketplace et Jema, avec une devise par panier. Les variantes actives sont sélectionnées avant l’ajout; les prix affichés sont relus depuis l’annonce et les stocks suivis sont contrôlés. Un panier ne réserve pas le stock. Le checkout et la création de commandes attendent la configuration des règles de commission, de livraison et de paiement.
+
+| Méthode | Route | Usage |
+| --- | --- | --- |
+| `GET` | `/api/v1/cart` | Retourne les articles, leur prix courant, le sous-total disponible et les quantités. |
+| `POST` | `/api/v1/cart/items` | Ajoute un bien (`listingId`, `variantId` facultatif, `quantity` facultative). |
+| `PATCH` | `/api/v1/cart/items/:itemId` | Modifie la quantité d’un article du panier. |
+| `DELETE` | `/api/v1/cart/items/:itemId` | Retire un article du panier. |
+
 ## Messagerie directe
 
 La messagerie exige une session et la protection CSRF pour ses écritures. Un acheteur peut initier un échange depuis une annonce publiée; les participants peuvent ensuite consulter l’historique et envoyer du texte. Les conversations directes sont limitées aux deux utilisateurs concernés, et les comptes qui se sont bloqués mutuellement ne peuvent pas échanger. Une limite de 20 messages par minute et par expéditeur est appliquée. Les pièces jointes, notifications SMS/e-mail, conversations de commande et outils de signalement viendront dans des étapes ultérieures.
@@ -140,7 +151,9 @@ La vérification actuelle repose sur les coordonnées déjà vérifiées du comp
 - `src/auth` : inscription, vérification, sessions, connexion et récupération.
 - `src/users` : lecture et modification du profil courant.
 - `src/catalog` : catégories et consultation publique des annonces.
+- `src/cart` : panier acheteur, quantités et contrôles de devise et de stock.
 - `src/media` : stockage local, gestion des photos d’annonce et diffusion des images publiées.
+- `src/messaging` : conversations directes entre acheteurs et vendeurs.
 - `src/seller` : espace vendeur, gestion des annonces et file de révision protégée.
 - `src/common/security` : cookies, contrôle CSRF et garde de session.
 - `src/health` : disponibilité HTTP et base de données.

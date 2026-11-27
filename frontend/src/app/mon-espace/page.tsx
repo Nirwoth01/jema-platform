@@ -127,6 +127,7 @@ export default function AccountPage() {
         <div className="container account-header-inner">
           <Brand />
           <div className="account-header-actions">
+            <Link className="account-review-link" href="/panier">Panier</Link>
             <Link className="account-review-link" href="/mon-espace/messages">Messages</Link>
             {user?.roles.some((role) => role === 'moderator' || role === 'administrator') && <Link className="account-review-link" href="/mon-espace/revision">File de révision <Icon name="arrow-up-right" /></Link>}
             <Link className="account-back" href="/"><Icon name="arrow" /> Retour à Jema</Link>

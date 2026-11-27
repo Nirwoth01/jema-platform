@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiRequest, type JemaUser } from '@/lib/api';
@@ -229,7 +230,7 @@ export function AuthExperience({ initialMode }: AuthExperienceProps) {
         </section>
 
         <aside className="auth-visual-panel" aria-label="Bienvenue dans la communauté Jema">
-          <div className="auth-visual-top"><span className="auth-chip"><i /> LA PLACE EST OUVERTE</span><span className="auth-visual-index">KIN <b>·</b> CD</span></div>
+          <div className="auth-visual-top"><Image className="auth-platform-logo" src="/logo-jema-marketplace.png" alt="Jema Marketplace" width={2073} height={484} /><span className="auth-visual-index">KIN <b>·</b> CD</span></div>
           <div className="auth-market" aria-hidden="true">
             <div className="auth-market-header"><span className="auth-market-logo">J</span><span>Marché Jema</span><Icon name="search" /></div>
             <div className="auth-market-search"><Icon name="search" /><span>Que recherchez-vous aujourd’hui ?</span></div>

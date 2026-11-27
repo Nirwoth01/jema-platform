@@ -25,6 +25,8 @@ type ListingDetail = {
   sellerDescription: string | null;
   sellerSlug: string;
   sellerType: 'merchant' | 'platform';
+  saleModel: 'marketplace' | 'consignment' | 'jema_owned';
+  variants: { id: string; label: string; attributes: Record<string, unknown>; priceOverride: string | null; currencyCode: 'CDF' | 'USD' | null }[];
   publishedAt: string | null;
   media: { id: string; altText: string | null; sortOrder: number }[];
 };
@@ -52,11 +54,19 @@ export function ListingDetailExperience({ slug }: Props) {
   const [inquiryBusy, setInquiryBusy] = useState(false);
   const [inquiryError, setInquiryError] = useState('');
   const [loginRequired, setLoginRequired] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState('');
+  const [cartBusy, setCartBusy] = useState(false);
+  const [cartError, setCartError] = useState('');
+  const [cartAdded, setCartAdded] = useState(false);
+  const [cartLoginRequired, setCartLoginRequired] = useState(false);
+  const selectedVariant = listing?.variants?.find((variant) => variant.id === selectedVariantId);
+  const displayedPrice = selectedVariant?.priceOverride ?? listing?.price ?? '0';
+  const displayedCurrency = selectedVariant?.currencyCode ?? listing?.currency ?? 'CDF';
 
   useEffect(() => {
     const controller = new AbortController();
     apiRequest<ListingDetail>(`/catalog/listings/${encodeURIComponent(slug)}?language=fr`, { signal: controller.signal })
-      .then((result) => { if (!controller.signal.aborted) setListing(result); })
+      .then((result) => { if (!controller.signal.aborted) { setListing(result); setSelectedVariantId(''); setCartAdded(false); } })
       .catch((requestError: unknown) => {
         if (controller.signal.aborted) return;
         setError(requestError instanceof Error ? requestError.message : 'Cette annonce est indisponible.');
@@ -87,6 +97,33 @@ export function ListingDetailExperience({ slug }: Props) {
     }
   }
 
+  async function addToCart() {
+    if (!listing) return;
+    if (listing.variants.length && !selectedVariantId) {
+      setCartError('Choisissez une variante avant de continuer.');
+      return;
+    }
+    setCartBusy(true);
+    setCartError('');
+    setCartAdded(false);
+    setCartLoginRequired(false);
+    try {
+      await apiRequest('/cart/items', {
+        method: 'POST',
+        body: JSON.stringify({ listingId: listing.id, quantity: 1, ...(selectedVariantId ? { variantId: selectedVariantId } : {}) }),
+      });
+      setCartAdded(true);
+    } catch (requestError) {
+      if (requestError instanceof ApiError && requestError.status === 401) {
+        setCartLoginRequired(true);
+      } else {
+        setCartError(requestError instanceof Error ? requestError.message : 'L’article n’a pas pu être ajouté au panier.');
+      }
+    } finally {
+      setCartBusy(false);
+    }
+  }
+
   return (
     <main className="listing-detail-page">
       <header className="account-header"><div className="container account-header-inner"><Brand /><Link className="account-back" href="/catalogue"><Icon name="arrow" /> Catalogue</Link></div></header>
@@ -108,7 +145,7 @@ export function ListingDetailExperience({ slug }: Props) {
             <section className="listing-detail-copy">
               <div className="catalog-card-category">{listing.categoryName}</div>
               <h1>{listing.title}</h1>
-              <div className="listing-detail-price">{formatPrice(listing.price, listing.currency)}{listing.negotiable && <span>Négociable</span>}</div>
+              <div className="listing-detail-price">{formatPrice(displayedPrice, displayedCurrency)}{listing.negotiable && <span>Négociable</span>}</div>
               <div className="listing-detail-divider" />
               <h2>Description</h2>
               <p className="listing-detail-description">{listing.description || 'Le vendeur n’a pas ajouté de description.'}</p>
@@ -123,6 +160,14 @@ export function ListingDetailExperience({ slug }: Props) {
                 <div><span>PROPOSÉ PAR</span><strong>{listing.sellerName}</strong>{listing.sellerDescription && <p>{listing.sellerDescription}</p>}</div>
                 <span className="listing-seller-verified"><Icon name="check" /> Vérifié</span>
               </section>
+              {listing.type === 'product' && ['marketplace', 'jema_owned'].includes(listing.saleModel) && <section className="listing-cart-box">
+                <div><span>ACHAT</span><h2>Ajouter ce bien au panier</h2><p>Le vendeur confirme la disponibilité avant la commande.</p></div>
+                {listing.variants?.length > 0 && <label className="seller-field"><span>Variante</span><select value={selectedVariantId} onChange={(event) => { setSelectedVariantId(event.target.value); setCartError(''); setCartAdded(false); }} required><option value="">Choisir une variante</option>{listing.variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.label}{variant.priceOverride ? ` · ${formatPrice(variant.priceOverride, variant.currencyCode ?? listing.currency)}` : ''}</option>)}</select></label>}
+                {cartError && <small className="listing-contact-error" role="alert">{cartError}</small>}
+                {cartLoginRequired && <small className="listing-contact-login">Connectez-vous pour ajouter cet article. <Link href="/connexion">Se connecter</Link></small>}
+                {cartAdded && <small className="listing-cart-success" role="status">Ajouté au panier. <Link href="/panier">Voir mon panier</Link></small>}
+                <button className="button button-primary" type="button" onClick={() => void addToCart()} disabled={cartBusy || (Boolean(listing.variants?.length) && !selectedVariantId)}>{cartBusy ? 'Ajout…' : 'Ajouter au panier'} <Icon name="arrow-up-right" /></button>
+              </section>}
               {listing.sellerType === 'merchant' && <section className="listing-contact-box">
                 <div><span>UNE QUESTION ?</span><h2>Écrivez à {listing.sellerName}.</h2><p>Votre message ouvrira une conversation privée au sujet de cette annonce.</p></div>
                 <form onSubmit={(event) => void contactSeller(event)}>
