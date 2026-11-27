@@ -4,8 +4,8 @@ API REST modulaire en TypeScript avec NestJS 12, Node.js et PostgreSQL. L’acc�
 
 ## Démarrage local
 
-1. Depuis la racine `C:\Pro_Jema`, copiez `apps/api/.env.example` vers `apps/api/.env`.
-2. Dans `apps/api/.env`, remplacez `DATABASE_PASSWORD` par le mot de passe PostgreSQL local.
+1. Depuis la racine `C:\Pro_Jema`, copiez `backend/.env.example` vers `backend/.env`.
+2. Dans `backend/.env`, remplacez `DATABASE_PASSWORD` par le mot de passe PostgreSQL local.
 3. Générez un secret pour les jetons à usage unique et collez-le dans `AUTH_TOKEN_PEPPER` :
 
    ```powershell

@@ -31,7 +31,7 @@ La plateforme prend également en charge les biens, les services, les paniers et
 - **Interface V1 :** accueil, inscription, vérification, connexion et espace de compte reliés à l’API.
 - **Données :** PostgreSQL 18 avec SQL versionné et requêtes paramétrées via le pilote `pg`.
 - **Opérations sensibles :** transactions PostgreSQL pour les changements financiers et de stock.
-- **Stockage de secrets :** variables locales dans `apps/api/.env`; ne jamais publier ce fichier ni des données de paiement.
+- **Stockage de secrets :** variables locales dans `backend/.env`; ne jamais publier ce fichier ni des données de paiement.
 - **Comptes :** Argon2id pour les mots de passe, sessions opaques en cookie HttpOnly, protection CSRF et codes à usage unique.
 
 Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décision technique](docs/Decision_stack_technique_Jema_V1.md) et l’[inventaire fonctionnel](docs/Inventaire_fonctionnel_Jema_V1.md).
@@ -39,13 +39,13 @@ Voir le [document d’architecture](docs/Architecture_Jema_RDC.docx), la [décis
 ## Structure du dépôt
 
 ```text
-apps/api/       API NestJS (configuration, PostgreSQL, disponibilité, comptes)
-apps/web/       interface Next.js (accueil et parcours d’authentification)
+backend/        API NestJS (configuration, PostgreSQL, disponibilité, comptes)
+frontend/       interface Next.js (accueil et parcours d’authentification)
 database/       schéma initial et documentation de base
 docs/           architecture, décisions et exigences produit
 ```
 
-Le détail de l’installation et des routes d’authentification est dans le [guide de l’API](apps/api/README.md); le [guide de base de données](database/README.md) décrit la création de `jema_dev`.
+Le détail de l’installation et des routes d’authentification est dans le [guide de l’API](backend/README.md); le [guide de base de données](database/README.md) décrit la création de `jema_dev`.
 
 ## Démarrage local
 
@@ -61,7 +61,7 @@ Prérequis : Node.js 26 (version indiquée par `.nvmrc`) et PostgreSQL 18. NestJ
 3. Crée le fichier local de configuration et renseigne le mot de passe PostgreSQL :
 
    ```powershell
-   Copy-Item apps/api/.env.example apps/api/.env
+   Copy-Item backend/.env.example backend/.env
    ```
 
    Génère une clé aléatoire avec `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` et remplace `AUTH_TOKEN_PEPPER` dans ce fichier. Garde `AUTH_EXPOSE_DEV_CODES=true` uniquement en développement local.
@@ -75,7 +75,7 @@ Prérequis : Node.js 26 (version indiquée par `.nvmrc`) et PostgreSQL 18. NestJ
 5. Dans un second terminal, configure l’adresse de l’API pour l’interface et lance le front-end :
 
    ```powershell
-   Copy-Item apps/web/.env.example apps/web/.env.local
+   Copy-Item frontend/.env.example frontend/.env.local
    npm run dev:web
    ```
 
